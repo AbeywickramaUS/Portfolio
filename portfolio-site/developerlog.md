@@ -198,36 +198,73 @@ git reset --soft HEAD~1
 
 ---
 
+### v1.6.1 — Profile Photo Extension Fix
+- **Date:** 2026-07-25
+- **Description:** Updated profile photo file references from `.jpeg` to `.jpg` to match the new replacement photo file on disk.
+- **Files Modified:**
+  - `components/HeroSection.tsx` (line ~127) — `src` changed from `profile photo.jpeg` → `profile photo.jpg`
+  - `components/AboutSection.tsx` (line ~34) — Same `src` change
+- **Rollback:** Revert both `src` values back to `profile photo.jpeg`
+
+---
+
+### v1.7.0 — Light / Dark Mode Toggle
+- **Date:** 2026-07-25
+- **Description:** Added a full light/dark theme switching system. Users can toggle between the original dark neon theme and a new light theme via a sun/moon button in the Navbar. The preference persists across page reloads via `localStorage`. An inline anti-flash script prevents a visible dark→light flicker on load.
+- **Features:**
+  - CSS-variable-driven theming — `[data-theme="light"]` overrides all design tokens
+  - Light theme: soft off-white backgrounds, darker text, toned-down accent colors for readability
+  - Dark theme: unchanged from original neon aesthetic
+  - Sun/moon toggle icon with Framer Motion rotate+scale animation
+  - Toggle appears in both desktop nav and mobile hamburger menu
+  - `localStorage` persistence with `portfolio-theme` key
+  - Anti-flash inline `<script>` sets `data-theme` before first paint
+  - Animated background canvas adapts: light clear color, reduced star/glyph/ring opacity
+  - Glass, neumorphism, glow, and scrollbar utilities refactored to use CSS variables (`--shadow-soft`, `--shadow-hard`, `--neumorph-light`, `--neumorph-border`) so they auto-adapt
+  - Light-mode-specific glow toning via `[data-theme="light"] .glow-*` overrides
+  - Smooth 300ms CSS transitions on background, border, and box-shadow for glass/neumorph elements
+- **Files Created:**
+  - `components/ThemeProvider.tsx` — React context provider (`useTheme` hook) with localStorage persistence; sets `data-theme` attribute on `<html>`
+- **Files Modified:**
+  - `app/globals.css` — Added `[data-theme="light"]` variable block, new shadow/neumorph CSS variables, refactored `.glass`/`.neumorph`/`.neumorph-pressed` to use variables, added light-mode glow overrides, added transition properties
+  - `app/layout.tsx` — Wrapped `{children}` with `<ThemeProvider>`, added inline anti-flash `<script>`, added `suppressHydrationWarning`
+  - `components/Navbar.tsx` — Added `ThemeToggle` sub-component (sun/moon SVG icons with Framer Motion animation), placed in desktop links area and mobile button row
+  - `components/AnimatedBackground.tsx` — Added `DARK_COLORS`/`LIGHT_COLORS` palette objects with opacity multipliers, reads theme from `useTheme()` context via ref, canvas clear/fog/vignette adapts per theme
+- **Rollback:** Delete `ThemeProvider.tsx`, revert `globals.css` to remove `[data-theme="light"]` block and extra variables, revert `layout.tsx` to remove ThemeProvider wrapper and script, revert `Navbar.tsx` to remove ThemeToggle, revert `AnimatedBackground.tsx` to remove theme-aware color logic
+
+---
+
 ## Current File Structure
 
 ```
 portfolio-site/
 ├── app/
 │   ├── favicon.ico
-│   ├── globals.css          # Design tokens & utility classes
-│   ├── layout.tsx           # Root layout, fonts, SEO metadata
+│   ├── globals.css          # Design tokens & utility classes (dark + light themes)
+│   ├── layout.tsx           # Root layout, fonts, SEO metadata, ThemeProvider
 │   └── page.tsx             # Main page (all sections)
 ├── components/
 │   ├── AboutSection.tsx     # About me + portrait + stats
-│   ├── AnimatedBackground.tsx # 3D scroll-driven tunnel background
+│   ├── AnimatedBackground.tsx # 3D scroll-driven tunnel background (theme-aware)
 │   ├── ContactPanel.tsx     # Contact links + resume download
 │   ├── ExperienceSection.tsx # Work & education timeline
 │   ├── Footer.tsx           # Copyright footer
 │   ├── GlassCard.tsx        # Reusable glass card
 │   ├── GlassGallery.tsx     # Glass-themed gallery with lightbox
 │   ├── HeroSection.tsx      # Hero banner + social links
-│   ├── Navbar.tsx           # Fixed nav with scroll-spy
+│   ├── Navbar.tsx           # Fixed nav with scroll-spy + theme toggle
 │   ├── NeumorphicChip.tsx   # Reusable neumorphic chip
 │   ├── ProjectBento.tsx     # Bento grid project showcase
 │   ├── ScrollToTop.tsx      # Floating scroll-to-top button
-│   └── SkillsGrid.tsx       # Skills by category
+│   ├── SkillsGrid.tsx       # Skills by category
+│   └── ThemeProvider.tsx    # Light/dark theme context + localStorage persistence
 ├── public/
 │   └── assets/
 │       ├── cursors/
 │       │   ├── cursor-default.svg   # Custom default cursor (arrow + </> accent)
 │       │   └── cursor-pointer.svg   # Custom pointer cursor (neon hand)
 │       ├── profile/
-│       │   ├── profile photo.jpeg
+│       │   ├── profile photo.jpg
 │       │   └── umesha-portrait.svg
 │       └── Umesha_Abeywickrama_CV.pdf
 ├── next.config.ts
@@ -238,5 +275,6 @@ portfolio-site/
 
 ---
 
-*Last updated: 2026-07-20*
+*Last updated: 2026-07-25*
+
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useCallback } from "react";
+import { useTheme } from "./ThemeProvider";
 
 /* ───────────────────────── Types ───────────────────────── */
 
@@ -29,16 +30,37 @@ interface CodeGlyph {
   size: number;
 }
 
-/* ───────────────────────── Constants ───────────────────────── */
+/* ───────────────────────── Theme-aware color sets ───────────────────────── */
 
-const COLORS = {
+const DARK_COLORS = {
   cyan: "#2DE2E6",
   violet: "#A855F7",
   magenta: "#FF2E97",
   cyanRGB: "45,226,230",
   violetRGB: "168,85,247",
   magentaRGB: "255,46,151",
+  bgClear: "#0A0A0F",
+  fogRGB: "10,10,15",
+  starOpacityMult: 1,
+  glyphOpacityMult: 1,
+  ringOpacityMult: 1,
 };
+
+const LIGHT_COLORS = {
+  cyan: "#0CABA8",
+  violet: "#8B3FD9",
+  magenta: "#D6206E",
+  cyanRGB: "12,171,168",
+  violetRGB: "139,63,217",
+  magentaRGB: "214,32,110",
+  bgClear: "#F5F5FA",
+  fogRGB: "245,245,250",
+  starOpacityMult: 0.55,
+  glyphOpacityMult: 0.45,
+  ringOpacityMult: 0.6,
+};
+
+/* ───────────────────────── Constants ───────────────────────── */
 
 const STAR_COUNT_DESKTOP = 500;
 const STAR_COUNT_MOBILE = 250;
@@ -60,17 +82,17 @@ function randomRange(min: number, max: number) {
   return Math.random() * (max - min) + min;
 }
 
-function createStar(zMin: number, zMax: number): Star {
+function createStar(zMin: number, zMax: number, colors: typeof DARK_COLORS): Star {
   return {
     x: randomRange(-TUNNEL_HALF_W, TUNNEL_HALF_W),
     y: randomRange(-TUNNEL_HALF_H, TUNNEL_HALF_H),
     z: randomRange(zMin, zMax),
     radius: randomRange(0.8, 2.5),
-    color: Math.random() > 0.4 ? COLORS.cyan : Math.random() > 0.5 ? COLORS.violet : COLORS.magenta,
+    color: Math.random() > 0.4 ? colors.cyan : Math.random() > 0.5 ? colors.violet : colors.magenta,
   };
 }
 
-function createGlyph(zMin: number, zMax: number): CodeGlyph {
+function createGlyph(zMin: number, zMax: number, colors: typeof DARK_COLORS): CodeGlyph {
   return {
     x: randomRange(-TUNNEL_HALF_W * 0.7, TUNNEL_HALF_W * 0.7),
     y: randomRange(-TUNNEL_HALF_H * 0.7, TUNNEL_HALF_H * 0.7),
@@ -78,7 +100,7 @@ function createGlyph(zMin: number, zMax: number): CodeGlyph {
     shape: GLYPH_SHAPES[Math.floor(Math.random() * GLYPH_SHAPES.length)],
     rotSpeed: randomRange(-0.008, 0.008),
     rot: randomRange(0, Math.PI * 2),
-    color: Math.random() > 0.5 ? COLORS.violet : COLORS.cyan,
+    color: Math.random() > 0.5 ? colors.violet : colors.cyan,
     size: randomRange(3, 6),
   };
 }
@@ -228,6 +250,13 @@ export default function AnimatedBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationRef = useRef<number>(0);
   const mouseRef = useRef({ x: 0, y: 0 });
+  const { theme } = useTheme();
+
+  // Store theme in a ref so the animation loop always reads the latest value
+  const themeRef = useRef(theme);
+  useEffect(() => {
+    themeRef.current = theme;
+  }, [theme]);
 
   // Camera state
   const cameraRef = useRef({
@@ -249,11 +278,12 @@ export default function AnimatedBackground() {
   const initScene = useCallback((width: number) => {
     const isMobile = width < 768;
     const starCount = isMobile ? STAR_COUNT_MOBILE : STAR_COUNT_DESKTOP;
+    const colors = themeRef.current === "light" ? LIGHT_COLORS : DARK_COLORS;
 
     // Stars spread far ahead
     const stars: Star[] = [];
     for (let i = 0; i < starCount; i++) {
-      stars.push(createStar(0, FAR_PLANE));
+      stars.push(createStar(0, FAR_PLANE, colors));
     }
     starsRef.current = stars;
 
@@ -267,7 +297,7 @@ export default function AnimatedBackground() {
     // Floating code glyphs
     const glyphs: CodeGlyph[] = [];
     for (let i = 0; i < GLYPH_COUNT; i++) {
-      glyphs.push(createGlyph(0, FAR_PLANE));
+      glyphs.push(createGlyph(0, FAR_PLANE, colors));
     }
     glyphsRef.current = glyphs;
   }, []);
@@ -334,6 +364,7 @@ export default function AnimatedBackground() {
       const cx = w / 2;
       const cy = h / 2;
       const cam = cameraRef.current;
+      const colors = themeRef.current === "light" ? LIGHT_COLORS : DARK_COLORS;
 
       // Auto-drift forward
       cam.targetZ += AUTO_DRIFT_SPEED;
@@ -348,14 +379,14 @@ export default function AnimatedBackground() {
       cam.tiltY += (cam.targetTiltY - cam.tiltY) * 0.04;
 
       // Clear
-      ctx.fillStyle = "#0A0A0F";
+      ctx.fillStyle = colors.bgClear;
       ctx.fillRect(0, 0, w, h);
 
       // ── Radial depth fog overlay ──
       const fogGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * 0.6);
-      fogGrad.addColorStop(0, "rgba(10,10,15,0)");
-      fogGrad.addColorStop(0.7, "rgba(10,10,15,0)");
-      fogGrad.addColorStop(1, "rgba(10,10,15,0.7)");
+      fogGrad.addColorStop(0, `rgba(${colors.fogRGB},0)`);
+      fogGrad.addColorStop(0.7, `rgba(${colors.fogRGB},0)`);
+      fogGrad.addColorStop(1, `rgba(${colors.fogRGB},0.7)`);
       ctx.fillStyle = fogGrad;
       ctx.fillRect(0, 0, w, h);
 
@@ -381,15 +412,15 @@ export default function AnimatedBackground() {
 
         // Depth-based opacity (close = brighter, far = dimmer)
         const depthNorm = 1 - rz / FAR_PLANE;
-        const alpha = Math.max(0, depthNorm * 0.12);
+        const alpha = Math.max(0, depthNorm * 0.12 * colors.ringOpacityMult);
 
-        ctx.strokeStyle = `rgba(${COLORS.cyanRGB}, ${alpha})`;
+        ctx.strokeStyle = `rgba(${colors.cyanRGB}, ${alpha})`;
         ctx.lineWidth = Math.max(0.5, scale * 2);
         ctx.strokeRect(rx - halfW, ry - halfH, halfW * 2, halfH * 2);
 
         // Cross-hairs on ring (subtle)
         const crossAlpha = alpha * 0.4;
-        ctx.strokeStyle = `rgba(${COLORS.cyanRGB}, ${crossAlpha})`;
+        ctx.strokeStyle = `rgba(${colors.cyanRGB}, ${crossAlpha})`;
         ctx.lineWidth = Math.max(0.3, scale);
         ctx.beginPath();
         ctx.moveTo(rx - halfW, ry);
@@ -418,7 +449,7 @@ export default function AnimatedBackground() {
 
         // Depth-based opacity with fade-in near edges
         const depthNorm = 1 - rz / FAR_PLANE;
-        const alpha = Math.min(1, depthNorm * depthNorm * 1.5);
+        const alpha = Math.min(1, depthNorm * depthNorm * 1.5) * colors.starOpacityMult;
         if (alpha <= 0) continue;
 
         // Size scales with proximity
@@ -426,9 +457,9 @@ export default function AnimatedBackground() {
         if (r < 0.1) continue;
 
         // Star colour
-        let rgb = COLORS.cyanRGB;
-        if (s.color === COLORS.violet) rgb = COLORS.violetRGB;
-        else if (s.color === COLORS.magenta) rgb = COLORS.magentaRGB;
+        let rgb = colors.cyanRGB;
+        if (s.color === colors.violet) rgb = colors.violetRGB;
+        else if (s.color === colors.magenta) rgb = colors.magentaRGB;
 
         // Glow for closer/brighter stars
         if (r > 1.5) {
@@ -480,7 +511,7 @@ export default function AnimatedBackground() {
         if (!p) continue;
 
         const depthNorm = 1 - rz / FAR_PLANE;
-        const alpha = Math.min(0.35, depthNorm * depthNorm * 0.5);
+        const alpha = Math.min(0.35, depthNorm * depthNorm * 0.5) * colors.glyphOpacityMult;
         if (alpha <= 0.02) continue;
 
         const shapeSize = Math.max(2, g.size * p.scale * 35);
@@ -490,7 +521,7 @@ export default function AnimatedBackground() {
         ctx.translate(p.sx, p.sy);
         ctx.rotate(g.rot);
 
-        const rgb = g.color === COLORS.cyan ? COLORS.cyanRGB : COLORS.violetRGB;
+        const rgb = g.color === colors.cyan ? colors.cyanRGB : colors.violetRGB;
 
         // Subtle glow
         ctx.shadowColor = `rgba(${rgb}, 0.25)`;
@@ -507,16 +538,16 @@ export default function AnimatedBackground() {
 
       // ── Subtle center glow (vanishing point) ──
       const vpGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, w * 0.15);
-      vpGrad.addColorStop(0, `rgba(${COLORS.cyanRGB}, 0.04)`);
-      vpGrad.addColorStop(0.5, `rgba(${COLORS.violetRGB}, 0.02)`);
+      vpGrad.addColorStop(0, `rgba(${colors.cyanRGB}, 0.04)`);
+      vpGrad.addColorStop(0.5, `rgba(${colors.violetRGB}, 0.02)`);
       vpGrad.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = vpGrad;
       ctx.fillRect(0, 0, w, h);
 
       // ── Vignette ──
       const vigGrad = ctx.createRadialGradient(cx, cy, w * 0.25, cx, cy, w * 0.75);
-      vigGrad.addColorStop(0, "rgba(10,10,15,0)");
-      vigGrad.addColorStop(1, "rgba(10,10,15,0.5)");
+      vigGrad.addColorStop(0, `rgba(${colors.fogRGB},0)`);
+      vigGrad.addColorStop(1, `rgba(${colors.fogRGB},0.5)`);
       ctx.fillStyle = vigGrad;
       ctx.fillRect(0, 0, w, h);
 

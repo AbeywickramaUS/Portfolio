@@ -31,7 +31,7 @@ export default function AboutSection() {
           >
             <div className="relative w-full max-w-sm aspect-[3/4] rounded-2xl overflow-hidden gradient-border">
               <Image
-                src="/assets/profile/profile photo.jpeg"
+                src="/assets/profile/profile photo.jpg"
                 alt="Umesha Shehani Abeywickrama"
                 fill
                 className="object-cover object-top"

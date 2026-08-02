@@ -124,7 +124,7 @@ export default function HeroSection() {
             <div className="absolute -inset-1 rounded-full bg-gradient-to-r from-neon-cyan via-neon-violet to-neon-magenta opacity-50 blur-md" />
             <div className="relative w-64 h-64 sm:w-72 sm:h-72 lg:w-80 lg:h-80 rounded-full overflow-hidden border-2 border-neon-cyan/30">
               <Image
-                src="/assets/profile/profile photo.jpeg"
+                src="/assets/profile/profile photo.jpg"
                 alt="Umesha Shehani Abeywickrama"
                 fill
                 className="object-cover object-top"

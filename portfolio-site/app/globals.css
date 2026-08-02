@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* ─── Design Tokens (Dark Neon Theme) ─── */
+/* ─── Design Tokens (Dark Neon Theme — default) ─── */
 :root {
   --bg-base: #0A0A0F;
   --bg-surface: #14141F;
@@ -14,6 +14,31 @@
   --glass-bg: rgba(20, 20, 31, 0.55);
   --glass-border: rgba(45, 226, 230, 0.15);
   --glass-blur: 16px;
+  /* Shadow helpers — used by .glass, .neumorph, etc. */
+  --shadow-soft: rgba(0, 0, 0, 0.3);
+  --shadow-hard: rgba(0, 0, 0, 0.5);
+  --neumorph-light: rgba(45, 226, 230, 0.06);
+  --neumorph-border: rgba(255, 255, 255, 0.03);
+}
+
+/* ─── Light Theme Overrides ─── */
+[data-theme="light"] {
+  --bg-base: #F5F5FA;
+  --bg-surface: #EAEAF2;
+  --bg-elevated: #DDDDE8;
+  --text-primary: #1A1A2E;
+  --text-secondary: #5A5A7A;
+  --neon-cyan: #0CABA8;
+  --neon-violet: #8B3FD9;
+  --neon-magenta: #D6206E;
+  --neon-grad: linear-gradient(120deg, #0CABA8, #8B3FD9);
+  --glass-bg: rgba(255, 255, 255, 0.6);
+  --glass-border: rgba(12, 171, 168, 0.2);
+  --glass-blur: 18px;
+  --shadow-soft: rgba(0, 0, 0, 0.06);
+  --shadow-hard: rgba(0, 0, 0, 0.1);
+  --neumorph-light: rgba(255, 255, 255, 0.8);
+  --neumorph-border: rgba(0, 0, 0, 0.04);
 }
 
 /* ─── Tailwind v4 Theme Extension ─── */
@@ -34,6 +59,7 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 body {
@@ -43,6 +69,7 @@ body {
   line-height: 1.6;
   overflow-x: hidden;
   cursor: url('/assets/cursors/cursor-default.svg') 2 1, auto;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 /* ─── Custom Cursors ─── */
@@ -87,31 +114,34 @@ label[for],
   border: 1px solid var(--glass-border);
   box-shadow:
     0 0 20px rgba(45, 226, 230, 0.05),
-    0 8px 32px rgba(0, 0, 0, 0.3);
+    0 8px 32px var(--shadow-soft);
+  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .glass-hover:hover {
   border-color: rgba(45, 226, 230, 0.3);
   box-shadow:
     0 0 30px rgba(45, 226, 230, 0.1),
-    0 8px 32px rgba(0, 0, 0, 0.4);
+    0 8px 32px var(--shadow-hard);
 }
 
 /* ─── Neumorphism ─── */
 .neumorph {
   background: var(--bg-elevated);
   box-shadow:
-    4px 4px 8px rgba(0, 0, 0, 0.5),
-    -2px -2px 6px rgba(45, 226, 230, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.03);
+    4px 4px 8px var(--shadow-hard),
+    -2px -2px 6px var(--neumorph-light);
+  border: 1px solid var(--neumorph-border);
+  transition: background 0.3s ease, box-shadow 0.3s ease;
 }
 
 .neumorph-pressed {
   background: var(--bg-elevated);
   box-shadow:
-    inset 3px 3px 6px rgba(0, 0, 0, 0.5),
-    inset -2px -2px 4px rgba(45, 226, 230, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.03);
+    inset 3px 3px 6px var(--shadow-hard),
+    inset -2px -2px 4px var(--neumorph-light);
+  border: 1px solid var(--neumorph-border);
+  transition: background 0.3s ease, box-shadow 0.3s ease;
 }
 
 /* ─── Neon Glow Effects ─── */
@@ -129,6 +159,20 @@ label[for],
 
 .glow-text-violet {
   text-shadow: 0 0 20px rgba(168, 85, 247, 0.5), 0 0 40px rgba(168, 85, 247, 0.2);
+}
+
+/* Light-mode glow toning */
+[data-theme="light"] .glow-cyan {
+  box-shadow: 0 0 10px rgba(12, 171, 168, 0.2), 0 0 25px rgba(12, 171, 168, 0.08);
+}
+[data-theme="light"] .glow-violet {
+  box-shadow: 0 0 10px rgba(139, 63, 217, 0.2), 0 0 25px rgba(139, 63, 217, 0.08);
+}
+[data-theme="light"] .glow-text-cyan {
+  text-shadow: 0 0 12px rgba(12, 171, 168, 0.35), 0 0 25px rgba(12, 171, 168, 0.12);
+}
+[data-theme="light"] .glow-text-violet {
+  text-shadow: 0 0 12px rgba(139, 63, 217, 0.35), 0 0 25px rgba(139, 63, 217, 0.12);
 }
 
 /* ─── Gradient Text ─── */
