@@ -92,7 +92,7 @@ export default function ExperienceSection() {
               <GlassCard className="p-6">
                 <div className="flex flex-wrap items-center gap-2 mb-2">
                   <span className="text-xs px-3 py-1 rounded-full bg-neon-violet/10 text-neon-violet border border-neon-violet/20">
-                    Information Technology graduate
+                    Information Technology undergraduate
                   </span>
                 </div>
                 <h4 className="text-lg font-semibold text-text-primary mb-1">

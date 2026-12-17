@@ -640,6 +640,50 @@ label[for],
 }
 
 /* ─── Section Spacing ─── */
+.gallery-live-preview { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: .7rem; padding: 1.5rem; background: radial-gradient(circle at 75% 25%, rgba(148,117,232,.3), transparent 42%), linear-gradient(140deg, #1d2940, #0b1020); }
+.gallery-live-preview-kicker { color: var(--neon-cyan); font-size: .65rem; font-weight: 800; letter-spacing: .18em; }
+.gallery-live-preview strong { max-width: 12ch; color: var(--text-primary); font-family: var(--font-space-grotesk), sans-serif; font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.1; }
+.gallery-live-logo { width: 56px; height: 56px; object-fit: contain; border-radius: 13px; }
+.gallery-live-preview-symbol { position: absolute; top: 1rem; right: 1.2rem; color: var(--neon-violet); font-size: 2rem; }
+.gallery-live-link { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin: 0 1rem .75rem; padding: 0 .75rem; border: 1px solid rgba(57,198,214,.35); border-radius: 9px; color: var(--neon-cyan); font-size: .85rem; font-weight: 700; }
+.gallery-live-link:hover { border-color: var(--neon-cyan); background: rgba(57,198,214,.1); }
+
+.project-card { display: flex; flex-direction: column; }
+.project-card-visual { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 10; overflow: hidden; background: radial-gradient(circle at 75% 20%, rgba(148,117,232,.28), transparent 42%), linear-gradient(135deg, #1d2940, #0b1020); }
+.project-card-monogram { color: var(--neon-cyan); font-family: var(--font-space-grotesk), sans-serif; font-size: clamp(3rem, 7vw, 5rem); font-weight: 700; letter-spacing: -.08em; opacity: .85; }
+.project-card-logo { width: clamp(100px, 11vw, 138px); height: clamp(100px, 11vw, 138px); object-fit: contain; border-radius: 26px; box-shadow: 0 20px 45px rgba(0,0,0,.24); }
+.project-card-content { display: flex; flex: 1; flex-direction: column; padding: 1.5rem; }
+.project-card-category, .project-detail-kicker, .project-detail-label { color: var(--neon-cyan); font-size: .68rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.project-card h3 { margin: .5rem 0; color: var(--text-primary); font-family: var(--font-space-grotesk), sans-serif; font-size: 1.35rem; font-weight: 700; }
+.project-card p { color: var(--text-secondary); font-size: .9rem; line-height: 1.6; }
+.project-card-skills { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.2rem 0; }
+.project-card-skills span, .project-detail-skills span { padding: .35rem .65rem; border: 1px solid rgba(57,198,214,.22); border-radius: 999px; background: rgba(57,198,214,.06); color: var(--neon-cyan); font-size: .73rem; }
+.project-card-link { display: inline-flex; align-items: center; justify-content: space-between; min-height: 44px; margin-top: auto; border-top: 1px solid rgba(170,184,204,.16); color: var(--neon-cyan); font-size: .9rem; font-weight: 700; }
+.project-card-link:hover { color: var(--text-primary); }
+.project-detail-page { min-height: 100vh; padding: 0 1.5rem 5rem; background: radial-gradient(circle at 85% 10%, rgba(148,117,232,.1), transparent 28%), var(--bg-base); }
+.project-detail-wrap { max-width: 1100px; margin: auto; }
+.project-detail-nav { display: flex; align-items: center; justify-content: space-between; min-height: 84px; border-bottom: 1px solid rgba(170,184,204,.15); }
+.project-detail-brand { color: var(--text-primary); font-family: var(--font-space-grotesk), sans-serif; font-size: 1.3rem; font-weight: 700; }
+.project-detail-brand span { color: var(--neon-cyan); }
+.project-detail-back, .project-detail-footer a { color: var(--neon-cyan); font-size: .9rem; font-weight: 700; }
+.project-detail-hero { max-width: 800px; padding: clamp(4rem, 9vw, 7rem) 0 3rem; }
+.project-detail-hero h1 { margin: 1rem 0; color: var(--text-primary); font-family: var(--font-space-grotesk), sans-serif; font-size: clamp(2.8rem, 6vw, 5.5rem); font-weight: 700; line-height: 1.05; letter-spacing: -.05em; }
+.project-detail-hero > p { max-width: 650px; color: var(--text-secondary); font-size: clamp(1.05rem, 2vw, 1.35rem); }
+.project-detail-actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 2rem; }
+.project-detail-button { display: inline-flex; align-items: center; min-height: 48px; padding: .75rem 1.15rem; border: 1px solid rgba(57,198,214,.5); border-radius: 10px; color: var(--neon-cyan); font-weight: 700; }
+.project-detail-button-primary { background: var(--neon-cyan); color: var(--bg-base); }
+.project-detail-button:hover { transform: translateY(-2px); }
+.project-detail-image { position: relative; width: 100%; aspect-ratio: 16 / 8; overflow: hidden; border: 1px solid rgba(57,198,214,.2); border-radius: 18px; background: var(--bg-surface); }
+.project-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; }
+.project-detail-grid section { padding: clamp(1.5rem, 3vw, 2.5rem); border: 1px solid rgba(57,198,214,.17); border-radius: 16px; background: var(--bg-surface); }
+.project-detail-grid h2 { margin: .8rem 0; color: var(--text-primary); font-family: var(--font-space-grotesk), sans-serif; font-size: 1.55rem; font-weight: 700; }
+.project-detail-grid p, .project-detail-grid li { color: var(--text-secondary); line-height: 1.7; }
+.project-detail-grid ul { padding-left: 1.2rem; list-style: disc; }
+.project-detail-grid li + li { margin-top: .45rem; }
+.project-detail-skills { display: flex; flex-wrap: wrap; gap: .6rem; }
+.project-detail-footer { margin-top: 3rem; }
+@media (max-width: 680px) { .project-detail-grid { grid-template-columns: 1fr; } .project-detail-image { aspect-ratio: 4 / 3; } }
+
 .portfolio-chat-section { padding: 0 1.5rem 7rem; }
 .portfolio-chat-shell { display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; padding: clamp(1.5rem, 4vw, 3.5rem); border: 1px solid rgba(57,198,214,.2); border-radius: 26px; background: linear-gradient(130deg, rgba(21,29,48,.97), rgba(11,16,32,.96)); box-shadow: 0 28px 70px rgba(0,0,0,.2); }
 .portfolio-chat-kicker { display: flex; align-items: center; gap: 1rem; color: var(--neon-cyan); font-size: .7rem; font-weight: 800; letter-spacing: .2em; }
@@ -668,12 +712,13 @@ label[for],
 .portfolio-chat-bubble-visitor { align-self: flex-end; border: 1px solid rgba(148,117,232,.3); background: rgba(148,117,232,.2); color: var(--text-primary); }
 .portfolio-chat-bubble-portfolio { align-self: flex-start; border: 1px solid rgba(57,198,214,.28); border-left: 3px solid var(--neon-cyan); background: rgba(57,198,214,.07); color: var(--text-primary); }
 .portfolio-chat-form { display: flex; gap: .6rem; margin: 0 1rem 1rem; padding: .4rem; border: 1px solid rgba(170,184,204,.3); border-radius: 12px; background: rgba(11,16,32,.7); }
-.portfolio-chat-form input { flex: 1; min-width: 0; padding: .45rem .5rem; outline: none; background: transparent; color: var(--text-primary); font-size: .87rem; }
-.portfolio-chat-form input::placeholder { color: var(--text-secondary); }
+.portfolio-chat-form textarea { flex: 1; min-width: 0; padding: .45rem .5rem; outline: none; resize: vertical; background: transparent; color: var(--text-primary); font: inherit; font-size: .87rem; }
+.portfolio-chat-form textarea::placeholder { color: var(--text-secondary); }
 .portfolio-chat-form:focus-within { border-color: var(--neon-cyan); }
-.portfolio-chat-form button { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 9px; background: var(--neon-cyan); color: var(--bg-base); }
+.portfolio-chat-form button { display: grid; flex: none; place-items: center; align-self: center; width: 40px; height: 40px; border-radius: 9px; background: var(--neon-cyan); color: var(--bg-base); }
 .portfolio-chat-form button:disabled { opacity: .45; cursor: not-allowed; }
 .portfolio-chat-form button svg { width: 19px; height: 19px; }
+.portfolio-chat-send-note { margin: -.5rem 1.2rem .8rem; color: var(--text-secondary); font-size: .7rem; }
 @media (max-width: 767px) { .portfolio-chat-shell { grid-template-columns: 1fr; } .portfolio-chat-window { height: 420px; } .portfolio-chat-intro h2 { max-width: none; } }
 
 .section-padding {

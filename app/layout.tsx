@@ -18,7 +18,7 @@ const spaceGrotesk = Space_Grotesk({
 export const metadata: Metadata = {
   title: "Umesha Shehani Abeywickrama | Software Developer",
   description:
-    "Portfolio of Umesha Shehani Abeywickrama, an Information Technology graduate and software developer based in Matara, Sri Lanka.",
+    "Portfolio of Umesha Shehani Abeywickrama, an Information Technology undergraduate and software developer based in Matara, Sri Lanka.",
   keywords: [
     "Umesha Shehani Abeywickrama",
     "Full-Stack Developer",
@@ -28,13 +28,13 @@ export const metadata: Metadata = {
     "MERN",
     "Portfolio",
     "Sri Lanka",
-    "Information Technology Graduate",
+    "Information Technology Undergraduate",
   ],
   authors: [{ name: "Umesha Shehani Abeywickrama" }],
   openGraph: {
     title: "Umesha Shehani Abeywickrama | Software Developer",
     description:
-      "Information Technology graduate and software developer based in Matara, Sri Lanka. Building useful web and mobile applications.",
+      "Information Technology undergraduate and software developer based in Matara, Sri Lanka. Building useful web and mobile applications.",
     type: "website",
     locale: "en_US",
   },

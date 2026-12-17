@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Employee records</title>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#1D2940"/>
+      <stop offset="1" stop-color="#0B1020"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#39C6D6"/>
+      <stop offset="1" stop-color="#9475E8"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="26" fill="url(#background)"/>
+  <rect x="23" y="26" width="82" height="76" rx="12" fill="#151D30" stroke="url(#accent)" stroke-width="3"/>
+  <circle cx="48" cy="54" r="11" fill="#39C6D6"/>
+  <path d="M31 82c2-10 8-16 17-16s15 6 17 16" fill="#39C6D6"/>
+  <path d="M76 48h18M76 60h18M76 72h14" stroke="#AAB8CC" stroke-width="5" stroke-linecap="round"/>
+  <path d="M77 89h17" stroke="#9475E8" stroke-width="5" stroke-linecap="round"/>
+</svg>

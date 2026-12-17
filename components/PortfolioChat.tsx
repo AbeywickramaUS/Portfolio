@@ -1,13 +1,9 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { portfolioProjects } from "@/data/projects";
 
-const projects = [
-  { name: "Moodmate", summary: "Moodmate is a context-aware Flutter mobile app with explainable AI suggestions, a customized preference interface, and allergy input. I built it with Flutter, Dart, and REST APIs." },
-  { name: "AquaVet", summary: "AquaVet is a cross-platform fish disease diagnosis and aquarium management app. I built the mobile experience with React Native and connected it to a Python backend through REST APIs." },
-  { name: "Tourism Management", summary: "Tourism Management is a full-stack platform for tourism workflows. I worked with MongoDB, Express, React, Node.js, and JWT authentication, including backend optimization." },
-  { name: "E-Commerce Platforms", summary: "Meal Dish Shop and Bookwarm are e-commerce builds using MERN and Java. My work included backend optimization and secure authentication." },
-];
+const projects = portfolioProjects.map((project) => ({ name: project.title, summary: `${project.summary} ${project.contribution}` }));
 
 const skillsAnswer = "My skills include web and mobile development, API integration, databases, testing, and debugging. I work with React, React Native, Node.js, Flutter, Python, Java, MongoDB, and MySQL, among other tools. Explore the full skills section for the complete list.";
 
@@ -16,6 +12,13 @@ type Message = { from: "visitor" | "portfolio"; text: string };
 export default function PortfolioChat() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
+  const [sending, setSending] = useState(false);
+  const [sendStatus, setSendStatus] = useState("");
+  const [deliveryReady, setDeliveryReady] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/contact").then((response) => response.json()).then((data) => setDeliveryReady(data.ready === true)).catch(() => setDeliveryReady(false));
+  }, []);
 
   function respond(question: string) {
     const normalized = question.toLowerCase();
@@ -28,12 +31,23 @@ export default function PortfolioChat() {
     setMessages((current) => [...current, { from: "visitor", text: question }, { from: "portfolio", text: answer }]);
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const question = draft.trim();
-    if (!question) return;
-    respond(question);
-    setDraft("");
+    const message = draft.trim();
+    if (!message || sending) return;
+    setSending(true);
+    setSendStatus("");
+    try {
+      const response = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "The message could not be sent.");
+      setSendStatus("Message submitted. If you included a way to reach you, I’ll reply there.");
+      setDraft("");
+    } catch (error) {
+      setSendStatus(error instanceof Error ? error.message : "The message could not be sent.");
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
@@ -60,10 +74,11 @@ export default function PortfolioChat() {
             ) : messages.map((message, index) => <p key={index} className={`portfolio-chat-bubble portfolio-chat-bubble-${message.from}`}>{message.text}</p>)}
           </div>
           <form className="portfolio-chat-form" onSubmit={submit}>
-            <label className="sr-only" htmlFor="portfolio-chat-question">Ask about a project or skill</label>
-            <input id="portfolio-chat-question" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Ask about a project or skill..." maxLength={180} />
-            <button type="submit" aria-label="Send question" disabled={!draft.trim()}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" /></svg></button>
+            <label className="sr-only" htmlFor="portfolio-chat-question">Message Umesha</label>
+            <textarea id="portfolio-chat-question" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Ask a follow-up question..." maxLength={500} rows={2} required />
+            <button type="submit" aria-label="Send message" disabled={!draft.trim() || sending || !deliveryReady}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" /></svg></button>
           </form>
+          <p className="portfolio-chat-send-note" role="status">{sendStatus || (deliveryReady ? "Include your email or phone in your message if you’d like a reply." : "Direct messaging is being set up. Please use the email or phone links above for now.")}</p>
         </div>
       </div>
     </section>

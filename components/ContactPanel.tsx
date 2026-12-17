@@ -5,6 +5,11 @@ import GlassCard from "./GlassCard";
 
 const contactLinks = [
   {
+    label: "Phone",
+    href: "tel:+94769961604",
+    icon: <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.32.57 3.57.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.24 1.02l-2.21 2.2z" />,
+  },
+  {
     label: "Email",
     href: "mailto:umeshashehani23@gmail.com",
     icon: <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z" />,
@@ -52,9 +57,9 @@ export default function ContactPanel() {
                 <div className="contact-icon-item" key={label}>
                   <a
                     href={href}
-                    aria-label={label === "Email" ? "Email Umesha" : `Open Umesha's ${label} profile`}
-                    target={label === "Email" ? undefined : "_blank"}
-                    rel={label === "Email" ? undefined : "noopener noreferrer"}
+                    aria-label={label === "Email" ? "Email Umesha" : label === "Phone" ? "Call Umesha" : `Open Umesha's ${label} profile`}
+                    target={label === "Email" || label === "Phone" ? undefined : "_blank"}
+                    rel={label === "Email" || label === "Phone" ? undefined : "noopener noreferrer"}
                     className="contact-icon-link"
                   >
                     <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">{icon}</svg>

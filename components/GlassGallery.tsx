@@ -6,10 +6,12 @@ import Image from "next/image";
 
 export interface GalleryItem {
   id: string;
-  src: string;
+  src?: string;
   alt: string;
   title: string;
   category: string;
+  liveUrl?: string;
+  logo?: string;
 }
 
 const galleryItems: GalleryItem[] = [
@@ -41,6 +43,22 @@ const galleryItems: GalleryItem[] = [
     title: "Meal Dish Shop",
     category: "Web App",
   },
+  {
+    id: "selling-price-calculator",
+    alt: "Selling Price Calculator live web application",
+    title: "Selling Price Calculator",
+    category: "Web App",
+    liveUrl: "https://selling-price-calculator-delta.vercel.app/",
+    logo: "/assets/projects/selling-price-calculator-logo.svg",
+  },
+  {
+    id: "gifmira",
+    src: "/assets/projects/gifmira-banner.png",
+    alt: "GifMira live web application",
+    title: "GifMira",
+    category: "Web App",
+    liveUrl: "https://gifmira.vercel.app/",
+  },
 ];
 
 const categories = ["All", ...Array.from(new Set(galleryItems.map((i) => i.category)))];
@@ -69,7 +87,7 @@ export default function GlassGallery() {
           </h2>
           <div className="w-16 h-1 bg-gradient-to-r from-neon-cyan to-neon-violet rounded-full mb-6" />
           <p className="text-text-secondary text-base mb-8 max-w-xl">
-            A visual showcase of my work — click any card to view full-screen.
+            Explore screenshots and open live web projects.
           </p>
         </motion.div>
 
@@ -111,22 +129,20 @@ export default function GlassGallery() {
                 exit={{ opacity: 0, scale: 0.9 }}
                 transition={{ duration: 0.4, delay: i * 0.06 }}
               >
-                <button
-                  onClick={() => setSelectedItem(item)}
-                  className="group relative w-full rounded-2xl overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan"
-                  aria-label={`View ${item.title}`}
-                >
+                <div className="group relative w-full rounded-2xl overflow-hidden">
                   {/* Glass card wrapper */}
                   <div className="glass rounded-2xl overflow-hidden transition-all duration-400 group-hover:border-neon-cyan/30 group-hover:shadow-[0_0_30px_rgba(57,198,214,0.12)]">
                     {/* Image */}
                     <div className="relative w-full aspect-video overflow-hidden">
-                      <Image
+                      {item.src ? <Image
                         src={item.src}
                         alt={item.alt}
                         fill
-                        className="object-cover transition-transform duration-500 group-hover:scale-110"
+                        className={`${item.id === "gifmira" ? "object-contain bg-[#fff6ef]" : "object-cover"} transition-transform duration-500 group-hover:scale-110`}
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      />
+                      /> : <div className="gallery-live-preview"><span className="gallery-live-preview-kicker">LIVE PROJECT</span>{item.logo && <Image src={item.logo} alt={`${item.title} logo`} width={64} height={64} className="gallery-live-logo" />}<strong>{item.title}</strong><span className="gallery-live-preview-symbol" aria-hidden="true">↗</span></div>}
+
+                      {item.src && <button type="button" onClick={() => setSelectedItem(item)} className="absolute inset-0 z-10 w-full" aria-label={`View ${item.title} full screen`} />}
 
                       {/* Hover glass overlay */}
                       <div className="absolute inset-0 bg-gradient-to-t from-bg-base/90 via-bg-base/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-5">
@@ -167,8 +183,9 @@ export default function GlassGallery() {
                         {item.category}
                       </span>
                     </div>
+                    {item.liveUrl && <a href={item.liveUrl} target="_blank" rel="noopener noreferrer" className="gallery-live-link">View in browser <span aria-hidden="true">↗</span></a>}
                   </div>
-                </button>
+                </div>
               </motion.div>
             ))}
           </AnimatePresence>
@@ -177,7 +194,7 @@ export default function GlassGallery() {
 
       {/* ─── Lightbox Modal ─── */}
       <AnimatePresence>
-        {selectedItem && (
+        {selectedItem?.src && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}

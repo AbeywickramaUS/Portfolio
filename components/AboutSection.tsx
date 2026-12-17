@@ -111,7 +111,7 @@ export default function AboutSection() {
               <p className="about-story-lead">Thoughtful design. Reliable code.</p>
               <div className="about-story-copy">
                 <p>
-                  I’m Umesha Shehani Abeywickrama, an Information Technology graduate and software developer based in Matara, Sri Lanka. I value thoughtful design, reliable code, and the small details that make an application easier to use.
+                  I’m Umesha Shehani Abeywickrama, an Information Technology undergraduate and software developer based in Matara, Sri Lanka. I value thoughtful design, reliable code, and the small details that make an application easier to use.
                 </p>
                 <p>
                   My strengths span web and mobile development, API integration, databases, testing, and debugging. I enjoy solving problems, learning new tools, and working with others to turn ideas into useful software. I bring curiosity, attention to detail, and a commitment to improving with every project.
