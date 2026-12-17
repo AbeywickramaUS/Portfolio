@@ -64,15 +64,15 @@ export default function Navbar() {
             e.preventDefault();
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
-          className="text-xl font-bold font-[family-name:var(--font-display)]"
+          className="flex shrink-0 flex-col font-[family-name:var(--font-display)] leading-none"
+          aria-label="Umesha Shehani, Software Developer. Back to top"
         >
-          <span className="gradient-text">U</span>
-          <span className="text-text-primary">mesha</span>
-          <span className="text-neon-cyan">.</span>
+          <span className="text-sm font-bold tracking-[0.17em] text-text-primary sm:text-base">UMESHA SHEHANI</span>
+          <span className="mt-1 text-[9px] font-semibold tracking-[0.28em] text-neon-cyan sm:text-[10px]">SOFTWARE DEVELOPER</span>
         </a>
 
         {/* Desktop links */}
-        <div className="hidden md:flex items-center gap-8">
+        <div className="hidden md:flex items-center gap-4 lg:gap-6">
           {navLinks.map((link) => (
             <button
               key={link.href}
@@ -94,6 +94,15 @@ export default function Navbar() {
             </button>
           ))}
         </div>
+
+        <button
+          type="button"
+          onClick={() => handleLinkClick("#explore-my-work")}
+          className="hidden min-h-10 shrink-0 items-center gap-2.5 rounded-full border border-neon-cyan/45 bg-neon-cyan/5 px-3.5 text-xs font-semibold text-text-primary transition-colors hover:border-neon-cyan hover:bg-neon-cyan/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon-cyan lg:inline-flex"
+        >
+          <span className="relative flex h-4 w-4 items-center justify-center rounded-full bg-neon-cyan/15" aria-hidden="true"><span className="h-2 w-2 rounded-full bg-neon-cyan shadow-[0_0_10px_#39C6D6]" /></span>
+          Open to opportunities
+        </button>
 
         {/* Mobile menu button */}
         <div className="flex md:hidden items-center">
@@ -151,6 +160,10 @@ export default function Navbar() {
                   {link.label}
                 </motion.button>
               ))}
+              <button type="button" onClick={() => handleLinkClick("#explore-my-work")} className="mx-6 mt-3 flex min-h-11 items-center gap-2.5 rounded-full border border-neon-cyan/45 px-4 text-left text-sm font-semibold text-text-primary">
+                <span className="h-2 w-2 rounded-full bg-neon-cyan shadow-[0_0_10px_#39C6D6]" aria-hidden="true" />
+                Open to opportunities
+              </button>
             </div>
           </motion.div>
         )}

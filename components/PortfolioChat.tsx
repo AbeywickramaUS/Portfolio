@@ -35,13 +35,20 @@ export default function PortfolioChat() {
     event.preventDefault();
     const message = draft.trim();
     if (!message || sending) return;
+    if (!deliveryReady) {
+      respond(message);
+      setDraft("");
+      setSendStatus("This answer is generated from the portfolio. Direct message delivery is not configured yet.");
+      return;
+    }
     setSending(true);
     setSendStatus("");
     try {
       const response = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "The message could not be sent.");
-      setSendStatus("Message submitted. If you included a way to reach you, I’ll reply there.");
+      setMessages((current) => [...current, { from: "visitor", text: message }, { from: "portfolio", text: "Your message was delivered to Umesha." }]);
+      setSendStatus("Message sent. Include your email or phone in future messages if you’d like a reply.");
       setDraft("");
     } catch (error) {
       setSendStatus(error instanceof Error ? error.message : "The message could not be sent.");
@@ -51,7 +58,7 @@ export default function PortfolioChat() {
   }
 
   return (
-    <section className="portfolio-chat-section relative z-10" aria-labelledby="portfolio-chat-title">
+    <section id="explore-my-work" className="portfolio-chat-section relative z-10 scroll-mt-24" aria-labelledby="portfolio-chat-title">
       <div className="portfolio-chat-shell mx-auto max-w-6xl">
         <div className="portfolio-chat-intro">
           <span className="portfolio-chat-kicker">EXPLORE MY WORK <span aria-hidden="true" /></span>
@@ -76,9 +83,12 @@ export default function PortfolioChat() {
           <form className="portfolio-chat-form" onSubmit={submit}>
             <label className="sr-only" htmlFor="portfolio-chat-question">Message Umesha</label>
             <textarea id="portfolio-chat-question" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Ask a follow-up question..." maxLength={500} rows={2} required />
-            <button type="submit" aria-label="Send message" disabled={!draft.trim() || sending || !deliveryReady}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" /></svg></button>
+            <button type="submit" aria-label={deliveryReady ? "Send message to Umesha" : "Ask the portfolio guide"} disabled={!draft.trim() || sending}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" /></svg></button>
           </form>
-          <p className="portfolio-chat-send-note" role="status">{sendStatus || (deliveryReady ? "Include your email or phone in your message if you’d like a reply." : "Direct messaging is being set up. Please use the email or phone links above for now.")}</p>
+          <p className="portfolio-chat-send-note" role="status">
+            {sendStatus || (deliveryReady ? "Send Umesha a question. Include your email or phone if you’d like a reply." : "Ask about a project or skill for an instant answer. Direct message delivery is not configured yet.")}
+            {!deliveryReady && <> <a href="mailto:umeshashehani23@gmail.com" className="text-neon-cyan underline underline-offset-2">Email Umesha directly</a>.</>}
+          </p>
         </div>
       </div>
     </section>
