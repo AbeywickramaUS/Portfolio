@@ -22,13 +22,17 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>("dark");
   const [mounted, setMounted] = useState(false);
 
-  // Read theme from localStorage on mount
+  // Read the saved theme after hydration; the inline layout script has already
+  // applied it to the document before the first paint.
   useEffect(() => {
-    const stored = localStorage.getItem("portfolio-theme") as Theme | null;
-    if (stored === "light" || stored === "dark") {
-      setTheme(stored);
-    }
-    setMounted(true);
+    const frame = requestAnimationFrame(() => {
+      const stored = localStorage.getItem("portfolio-theme") as Theme | null;
+      if (stored === "light" || stored === "dark") {
+        setTheme(stored);
+      }
+      setMounted(true);
+    });
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   // Sync data-theme attribute + localStorage whenever theme changes

@@ -33,28 +33,24 @@ interface CodeGlyph {
 /* ───────────────────────── Theme-aware color sets ───────────────────────── */
 
 const DARK_COLORS = {
-  cyan: "#2DE2E6",
-  violet: "#A855F7",
-  magenta: "#FF2E97",
-  cyanRGB: "45,226,230",
-  violetRGB: "168,85,247",
-  magentaRGB: "255,46,151",
-  bgClear: "#0A0A0F",
-  fogRGB: "10,10,15",
+  cyan: "#39C6D6",
+  violet: "#9475E8",
+  cyanRGB: "57,198,214",
+  violetRGB: "148,117,232",
+  bgClear: "#0B1020",
+  fogRGB: "11,16,32",
   starOpacityMult: 1,
   glyphOpacityMult: 1,
   ringOpacityMult: 1,
 };
 
 const LIGHT_COLORS = {
-  cyan: "#0CABA8",
-  violet: "#8B3FD9",
-  magenta: "#D6206E",
-  cyanRGB: "12,171,168",
-  violetRGB: "139,63,217",
-  magentaRGB: "214,32,110",
-  bgClear: "#F5F5FA",
-  fogRGB: "245,245,250",
+  cyan: "#087E8C",
+  violet: "#694EC3",
+  cyanRGB: "8,126,140",
+  violetRGB: "105,78,195",
+  bgClear: "#F5F7FB",
+  fogRGB: "245,247,251",
   starOpacityMult: 0.55,
   glyphOpacityMult: 0.45,
   ringOpacityMult: 0.6,
@@ -88,7 +84,7 @@ function createStar(zMin: number, zMax: number, colors: typeof DARK_COLORS): Sta
     y: randomRange(-TUNNEL_HALF_H, TUNNEL_HALF_H),
     z: randomRange(zMin, zMax),
     radius: randomRange(0.8, 2.5),
-    color: Math.random() > 0.4 ? colors.cyan : Math.random() > 0.5 ? colors.violet : colors.magenta,
+    color: Math.random() > 0.7 ? colors.violet : colors.cyan,
   };
 }
 
@@ -113,7 +109,8 @@ function drawHexagon(ctx: CanvasRenderingContext2D, r: number) {
     const angle = (Math.PI / 3) * i - Math.PI / 6;
     const px = Math.cos(angle) * r;
     const py = Math.sin(angle) * r;
-    i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
   }
   ctx.closePath();
   ctx.stroke();
@@ -128,7 +125,8 @@ function drawGear(ctx: CanvasRenderingContext2D, r: number) {
     const radius = i % 2 === 0 ? r : inner;
     const px = Math.cos(angle) * radius;
     const py = Math.sin(angle) * radius;
-    i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
   }
   ctx.closePath();
   ctx.stroke();
@@ -154,7 +152,8 @@ function drawTriangle(ctx: CanvasRenderingContext2D, r: number) {
     const angle = (Math.PI * 2 / 3) * i - Math.PI / 2;
     const px = Math.cos(angle) * r;
     const py = Math.sin(angle) * r;
-    i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
   }
   ctx.closePath();
   ctx.stroke();
@@ -358,7 +357,7 @@ export default function AnimatedBackground() {
     window.addEventListener("scroll", handleScroll, { passive: true });
 
     /* ── Render loop ── */
-    const animate = (_time: number) => {
+    const animate = () => {
       const w = canvas.width;
       const h = canvas.height;
       const cx = w / 2;
@@ -459,7 +458,6 @@ export default function AnimatedBackground() {
         // Star colour
         let rgb = colors.cyanRGB;
         if (s.color === colors.violet) rgb = colors.violetRGB;
-        else if (s.color === colors.magenta) rgb = colors.magentaRGB;
 
         // Glow for closer/brighter stars
         if (r > 1.5) {
@@ -568,7 +566,7 @@ export default function AnimatedBackground() {
     <>
       <canvas
         ref={canvasRef}
-        className="fixed inset-0 z-0 pointer-events-none"
+        className="ambient-canvas fixed inset-0 z-0 pointer-events-none"
         aria-hidden="true"
       />
       {/* Static gradient fallback for prefers-reduced-motion */}
@@ -576,7 +574,7 @@ export default function AnimatedBackground() {
         className="static-gradient-fallback fixed inset-0 z-0 pointer-events-none hidden"
         style={{
           background:
-            "radial-gradient(ellipse at 50% 50%, rgba(45,226,230,0.06) 0%, transparent 50%), radial-gradient(ellipse at 100% 100%, rgba(168,85,247,0.06) 0%, transparent 50%), var(--bg-base)",
+            "radial-gradient(ellipse at 50% 50%, rgba(57,198,214,0.06) 0%, transparent 50%), radial-gradient(ellipse at 100% 100%, rgba(148,117,232,0.06) 0%, transparent 50%), var(--bg-base)",
         }}
         aria-hidden="true"
       />

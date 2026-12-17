@@ -81,7 +81,8 @@ export default function ProjectBento() {
               className={project.span}
             >
               <GlassCard
-                className="h-full group cursor-pointer overflow-hidden"
+                hover={false}
+                className="h-full overflow-hidden"
                 id={`project-${project.title.toLowerCase().replace(/\s+/g, "-")}`}
               >
                 {/* Image */}
@@ -90,7 +91,7 @@ export default function ProjectBento() {
                     src={project.image}
                     alt={project.imageAlt}
                     fill
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="object-cover"
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-bg-surface via-transparent to-transparent opacity-60" />
@@ -98,7 +99,7 @@ export default function ProjectBento() {
 
                 {/* Content */}
                 <div className="p-6">
-                  <h3 className="text-xl font-bold font-[family-name:var(--font-display)] text-text-primary mb-2 group-hover:text-neon-cyan transition-colors duration-300">
+                  <h3 className="text-xl font-bold font-[family-name:var(--font-display)] text-text-primary mb-2">
                     {project.title}
                   </h3>
                   <p className="text-text-secondary text-sm leading-relaxed mb-4">
@@ -116,6 +117,14 @@ export default function ProjectBento() {
                       </span>
                     ))}
                   </div>
+                  <a
+                    href={project.image}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-5 inline-flex min-h-11 items-center text-sm font-semibold text-neon-cyan underline underline-offset-4 hover:text-text-primary"
+                  >
+                    View screenshot of {project.title}
+                  </a>
                 </div>
               </GlassCard>
             </motion.div>

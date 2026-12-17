@@ -117,7 +117,7 @@ export default function GlassGallery() {
                   aria-label={`View ${item.title}`}
                 >
                   {/* Glass card wrapper */}
-                  <div className="glass rounded-2xl overflow-hidden transition-all duration-400 group-hover:border-neon-cyan/30 group-hover:shadow-[0_0_30px_rgba(45,226,230,0.12)]">
+                  <div className="glass rounded-2xl overflow-hidden transition-all duration-400 group-hover:border-neon-cyan/30 group-hover:shadow-[0_0_30px_rgba(57,198,214,0.12)]">
                     {/* Image */}
                     <div className="relative w-full aspect-video overflow-hidden">
                       <Image

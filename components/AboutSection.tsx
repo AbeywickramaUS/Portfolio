@@ -1,101 +1,163 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import type { CSSProperties, KeyboardEvent, PointerEvent } from "react";
 import Image from "next/image";
-import GlassCard from "./GlassCard";
+
+const MIN_SPLIT = 2;
+const MAX_SPLIT = 98;
 
 export default function AboutSection() {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastSplit = useRef(50);
+  const [split, setSplit] = useState(50);
+  const [idle, setIdle] = useState(true);
+  const [dragging, setDragging] = useState(false);
+  const [revealedSide, setRevealedSide] = useState<"photo" | "story" | null>(null);
+  const movingBlur = Math.min(6, Math.max(2, Math.abs(split - 50) * 0.45));
+
+  useEffect(() => () => {
+    if (idleTimer.current) clearTimeout(idleTimer.current);
+  }, []);
+
+  const returnToCenter = () => {
+    if (idleTimer.current) clearTimeout(idleTimer.current);
+    idleTimer.current = setTimeout(() => {
+      setSplit(50);
+      lastSplit.current = 50;
+      setRevealedSide(null);
+      setIdle(true);
+    }, 5000);
+  };
+
+  const moveToPointer = (clientX: number) => {
+    const rect = stageRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const next = ((clientX - rect.left) / rect.width) * 100;
+    const clamped = Math.min(MAX_SPLIT, Math.max(MIN_SPLIT, next));
+    if (clamped !== lastSplit.current) {
+      setRevealedSide(clamped > lastSplit.current ? "photo" : "story");
+      lastSplit.current = clamped;
+      setSplit(clamped);
+    }
+  };
+
+  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setIdle(false);
+    setDragging(true);
+    if (idleTimer.current) clearTimeout(idleTimer.current);
+    moveToPointer(event.clientX);
+  };
+
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      moveToPointer(event.clientX);
+    }
+  };
+
+  const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    setDragging(false);
+    returnToCenter();
+  };
+
+  const onSliderKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    let next = split;
+    if (event.key === "ArrowRight" || event.key === "ArrowUp") next += 4;
+    else if (event.key === "ArrowLeft" || event.key === "ArrowDown") next -= 4;
+    else if (event.key === "Home") next = MIN_SPLIT;
+    else if (event.key === "End") next = MAX_SPLIT;
+    else return;
+    event.preventDefault();
+    const clamped = Math.min(MAX_SPLIT, Math.max(MIN_SPLIT, next));
+    setIdle(false);
+    setRevealedSide(clamped > split ? "photo" : "story");
+    lastSplit.current = clamped;
+    setSplit(clamped);
+    returnToCenter();
+  };
+
   return (
-    <section id="about" className="section-padding relative z-10">
-      <div className="max-w-6xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.6 }}
+    <section id="about" className="about-section section-padding relative z-10 pt-28 md:pt-36">
+      <div className="mx-auto max-w-6xl">
+        <div
+          ref={stageRef}
+          className={`about-curtain ${idle ? "about-curtain-idle" : ""} ${dragging ? "about-curtain-dragging" : ""}`}
+          data-reveal={revealedSide ?? undefined}
+          style={{ "--curtain-position": `${split}%`, "--moving-blur": `${movingBlur}px` } as CSSProperties}
         >
-          <h2 className="text-3xl sm:text-4xl font-bold font-[family-name:var(--font-display)] mb-2">
-            <span className="gradient-text">About</span> Me
-          </h2>
-          <div className="w-16 h-1 bg-gradient-to-r from-neon-cyan to-neon-violet rounded-full mb-10" />
-        </motion.div>
+          <div className="about-curtain-photo">
+            <Image
+              src="/assets/profile/profile photo.jpg"
+              alt="Umesha Shehani Abeywickrama"
+              fill
+              priority
+              className="object-contain object-center"
+              sizes="(max-width: 1023px) 100vw, 60vw"
+            />
+            <div className="about-photo-shade" />
+            <p className="about-photo-caption">Umesha Shehani Abeywickrama</p>
+          </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 items-center">
-          {/* Portrait */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="lg:col-span-2 flex justify-center"
-          >
-            <div className="relative w-full max-w-sm aspect-[3/4] rounded-2xl overflow-hidden gradient-border">
-              <Image
-                src="/assets/profile/profile photo.jpg"
-                alt="Umesha Shehani Abeywickrama"
-                fill
-                className="object-cover object-top"
-                sizes="(max-width: 1024px) 100vw, 40vw"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-bg-base/80 via-transparent to-transparent" />
-            </div>
-          </motion.div>
-
-          {/* Bio Card */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="lg:col-span-3"
-          >
-            <GlassCard className="p-8">
-              <p className="text-text-secondary text-lg leading-relaxed mb-6">
-                A responsible, straightforward, and dedicated undergraduate
-                seeking an internship in Information Technology. I treat
-                challenges as opportunities and believe in working smart to get
-                things done.
-              </p>
-              <p className="text-text-secondary text-lg leading-relaxed mb-8">
-                I am currently pursuing a{" "}
-                <span className="text-text-primary font-semibold">
-                  BSc (Hons) in Information Technology
-                </span>{" "}
-                at the{" "}
-                <span className="text-neon-cyan">
-                  Sri Lanka Institute of Information Technology (SLIIT)
-                </span>
-                , from May 2021 to present. My work spans full-stack web
-                development, cross-platform mobile apps, and AI-assisted product
-                design.
-              </p>
-
-              {/* Quick Stats */}
-              <div className="grid grid-cols-3 gap-4">
-                {[
-                  { number: "5+", label: "Projects" },
-                  { number: "1+", label: "Years Exp" },
-                  { number: "10+", label: "Tech Skills" },
-                ].map((stat, i) => (
-                  <motion.div
-                    key={stat.label}
-                    initial={{ opacity: 0, y: 10 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.5 + i * 0.1 }}
-                    className="text-center neumorph rounded-xl p-4"
-                  >
-                    <div className="text-2xl font-bold gradient-text">
-                      {stat.number}
-                    </div>
-                    <div className="text-text-secondary text-xs mt-1">
-                      {stat.label}
-                    </div>
-                  </motion.div>
-                ))}
+          <div className="about-curtain-story">
+            <div className="about-story-content">
+              <div className="about-story-kicker"><span>About</span><i aria-hidden="true" /></div>
+              <h1 className="about-story-title">Umesha Shehani <em>Abeywickrama</em></h1>
+              <p className="about-story-role">Web &amp; Mobile Developer</p>
+              <p className="about-story-lead">Thoughtful design. Reliable code.</p>
+              <div className="about-story-copy">
+                <p>
+                  I’m Umesha Shehani Abeywickrama, an Information Technology graduate and software developer based in Matara, Sri Lanka. I value thoughtful design, reliable code, and the small details that make an application easier to use.
+                </p>
+                <p>
+                  My strengths span web and mobile development, API integration, databases, testing, and debugging. I enjoy solving problems, learning new tools, and working with others to turn ideas into useful software. I bring curiosity, attention to detail, and a commitment to improving with every project.
+                </p>
               </div>
-            </GlassCard>
-          </motion.div>
+              <div className="about-story-facts" aria-label="Quick details">
+                <div><span>Focus</span><strong>Web &amp; mobile</strong></div>
+                <div><span>Strengths</span><strong>APIs · Databases · Testing</strong></div>
+                <div><span>Based in</span><strong>Matara, Sri Lanka</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div
+            role="slider"
+            tabIndex={0}
+            aria-label="Reveal more portrait or biography"
+            aria-orientation="horizontal"
+            aria-valuemin={MIN_SPLIT}
+            aria-valuemax={MAX_SPLIT}
+            aria-valuenow={Math.round(split)}
+            aria-valuetext={`${Math.round(split)} percent portrait, ${Math.round(100 - split)} percent biography`}
+            className="about-curtain-handle"
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
+            onKeyDown={onSliderKeyDown}
+          >
+            <span className="about-curtain-grip" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m9 7-5 5 5 5M15 7l5 5-5-5" />
+              </svg>
+            </span>
+          </div>
+        </div>
+
+        <div className="mt-5 flex flex-wrap justify-end gap-5">
+          <div className="flex flex-wrap gap-3">
+            <a href="#projects" className="inline-flex min-h-11 items-center rounded-xl bg-neon-cyan px-5 py-2 font-semibold text-bg-base transition-colors hover:bg-text-primary">
+              View projects
+            </a>
+            <a href="#contact" className="inline-flex min-h-11 items-center rounded-xl border border-neon-cyan/40 px-5 py-2 font-semibold text-neon-cyan transition-colors hover:border-neon-cyan hover:bg-neon-cyan/10">
+              Contact me
+            </a>
+          </div>
         </div>
       </div>
     </section>
