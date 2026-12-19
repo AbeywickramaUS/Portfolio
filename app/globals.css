@@ -1084,3 +1084,116 @@ nav.fixed button:focus-visible { outline-color: var(--neon-cyan); }
   #contact .resume-feature:hover .resume-feature-arrow, #contact .resume-feature:focus-visible .resume-feature-arrow, #contact .resume-feature:active .resume-feature-arrow,
   #projects .project-card:hover .project-card-link span, #projects .project-card:focus-within .project-card-link span { transform: none !important; }
 }
+
+/* Living Index: one active marker, with motion limited to the marker and media. */
+.living-index-nav-link { isolation: isolate; }
+.living-index-nav-number {
+  position: absolute;
+  left: 0;
+  top: -.92rem;
+  color: var(--neon-cyan);
+  font-size: .6rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: .06em;
+  pointer-events: none;
+  animation: living-index-roll 220ms ease-out both;
+}
+.living-index-nav-rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -.35rem;
+  height: 1px;
+  background: var(--neon-cyan);
+  pointer-events: none;
+}
+.living-index-mobile-number {
+  position: absolute;
+  right: 1.5rem;
+  top: .75rem;
+  color: var(--neon-cyan);
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+  animation: living-index-roll 220ms ease-out both;
+}
+.living-index-mobile-link[aria-current="location"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 1rem;
+  height: 1px;
+  background: var(--neon-cyan);
+}
+@keyframes living-index-roll {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+#skills .skills-ledger .skill-ledger-row {
+  background-image: linear-gradient(var(--neon-cyan), var(--neon-cyan));
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: 0 1px;
+  transition: background-size 230ms ease-out;
+}
+@media (hover: hover) {
+  #skills .skill-ledger-row:hover { background-size: 100% 1px; }
+}
+#skills .skill-ledger-row:focus-visible,
+#skills .skill-ledger-row[data-touch-active="true"] { background-size: 100% 1px; }
+#skills .skill-ledger-row[data-touch-active="true"]::before { transform: scaleY(1); }
+#skills .skill-ledger-row[data-touch-active="true"] h3::before { transform: translateX(4px); }
+
+/* Project titles and links remain fixed while the image shifts inside its crop. */
+#projects .project-card-image { transition: transform 280ms cubic-bezier(.2,.7,.2,1); }
+@media (hover: hover) {
+  #projects .project-card:hover .project-card-image { transform: translateX(2%) scale(1.02); }
+  #projects .project-spotlight:nth-child(3) .project-card:hover .project-card-image { transform: translateX(-2%) scale(1.02); }
+}
+#projects .project-card:focus-within .project-card-image,
+#projects [data-touch-active="true"] .project-card-image { transform: translateX(2%) scale(1.02); }
+#projects .project-spotlight:nth-child(3) .project-card:focus-within .project-card-image,
+#projects .project-spotlight:nth-child(3)[data-touch-active="true"] .project-card-image { transform: translateX(-2%) scale(1.02); }
+@media (hover: none) {
+  #projects .selected-work-grid > div { touch-action: pan-y; }
+}
+
+/* The gallery frame stays within the existing image and caption bounds. */
+#gallery .gallery-entrance-frame .glass::after {
+  inset: 4px;
+  border: 1px solid var(--neon-cyan);
+  box-shadow: inset 0 0 0 3px rgba(9,14,24,.45);
+}
+#gallery .gallery-entrance-frame[data-touch-active="true"] .glass::after { opacity: 1; }
+#gallery .gallery-entrance-frame[data-touch-active="true"] .gallery-frame-caption > span:first-child { text-decoration-color: var(--neon-cyan); }
+
+/* A single quiet underline finishes the existing orange word. */
+#contact .contact-editorial-heading em { position: relative; }
+#contact .contact-editorial-heading em::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -.08em;
+  height: 2px;
+  background: currentColor;
+  transform-origin: left;
+  pointer-events: none;
+}
+#contact.is-entered .contact-editorial-heading em::after { animation: living-index-underline 480ms ease-out 420ms both; }
+@keyframes living-index-underline { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .living-index-nav-number, .living-index-mobile-number,
+  #contact.is-entered .contact-editorial-heading em::after { animation: none !important; }
+  #skills .skill-ledger-row,
+  #projects .project-card-image,
+  #gallery .gallery-entrance-frame .glass::after { transition: none !important; }
+  #projects .project-card:hover .project-card-image,
+  #projects .project-card:focus-within .project-card-image,
+  #projects [data-touch-active="true"] .project-card-image { transform: none !important; }
+  #skills .skill-ledger-row[data-touch-active="true"] h3::before { transform: none !important; }
+}

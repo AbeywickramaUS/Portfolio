@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import GlassCard from "./GlassCard";
@@ -11,6 +12,31 @@ const selectedProjects = projectOrder.map((slug) => portfolioProjects.find((proj
 
 export default function ProjectBento() {
   const sectionRef = useEntranceOnce();
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const [activeTouchProject, setActiveTouchProject] = useState<string | null>(null);
+
+  const finishTouch = (index: number, x: number, y: number) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start) return;
+    const dx = x - start.x;
+    const dy = y - start.y;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      const nextIndex = Math.min(selectedProjects.length - 1, Math.max(0, index + (dx < 0 ? 1 : -1)));
+      const next = selectedProjects[nextIndex];
+      setActiveTouchProject(next.slug);
+      if (nextIndex !== index) {
+        document.getElementById(`project-${next.slug}`)?.scrollIntoView({
+          block: "nearest",
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        });
+      }
+    } else if (Math.abs(dx) < 12 && Math.abs(dy) < 12) {
+      const slug = selectedProjects[index].slug;
+      setActiveTouchProject((current) => current === slug ? null : slug);
+    }
+  };
+
   return (
     <section ref={sectionRef} id="projects" className="section-padding relative z-10">
       <div className="mx-auto max-w-6xl">
@@ -22,7 +48,14 @@ export default function ProjectBento() {
         </div>
         <div className="selected-work-grid">
           {selectedProjects.map((project, index) => (
-            <div key={project.slug} className={index === 0 ? "project-featured" : index < 3 ? "project-spotlight" : index < 6 ? "project-strip" : "project-secondary"}>
+            <div
+              key={project.slug}
+              data-touch-active={activeTouchProject === project.slug}
+              className={index === 0 ? "project-featured" : index < 3 ? "project-spotlight" : index < 6 ? "project-strip" : "project-secondary"}
+              onTouchStart={(event) => { touchStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY }; }}
+              onTouchEnd={(event) => { finishTouch(index, event.changedTouches[0].clientX, event.changedTouches[0].clientY); }}
+              onTouchCancel={() => { touchStart.current = null; }}
+            >
               <GlassCard hover={false} className="project-card h-full overflow-hidden" id={`project-${project.slug}`}>
                 <div className="project-card-visual relative" style={{ aspectRatio: "16 / 10" }}>
                   {project.image ? <>

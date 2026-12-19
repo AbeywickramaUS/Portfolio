@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 
 const navLinks = [
   { href: "#about", label: "About" },
@@ -13,9 +13,10 @@ const navLinks = [
 ];
 
 export default function Navbar() {
+  const reduceMotion = useReducedMotion();
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState("");
+  const [activeSection, setActiveSection] = useState("about");
 
   useEffect(() => {
     const handleScroll = () => {
@@ -23,35 +24,39 @@ export default function Navbar() {
 
       // Determine active section
       const sections = navLinks.map((l) => l.href.replace("#", ""));
+      let nextSection = sections[0];
       for (let i = sections.length - 1; i >= 0; i--) {
         const el = document.getElementById(sections[i]);
         if (el) {
           const rect = el.getBoundingClientRect();
           if (rect.top <= 120) {
-            setActiveSection(sections[i]);
+            nextSection = sections[i];
             break;
           }
         }
       }
+      setActiveSection((current) => current === nextSection ? current : nextSection);
     };
 
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   const handleLinkClick = (href: string) => {
     setIsOpen(false);
+    if (navLinks.some((link) => link.href === href)) setActiveSection(href.slice(1));
     const el = document.querySelector(href);
     if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
+      el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
     }
   };
 
   return (
     <motion.nav
-      initial={{ y: -100, opacity: 0 }}
+      initial={reduceMotion ? false : { y: -12, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.6, ease: "easeOut" }}
+      transition={{ duration: reduceMotion ? 0 : 0.35, ease: "easeOut" }}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled ? "glass py-3" : "py-5"
       }`}
@@ -62,7 +67,7 @@ export default function Navbar() {
           href="#"
           onClick={(e) => {
             e.preventDefault();
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
           }}
           className="flex shrink-0 flex-col font-[family-name:var(--font-display)] leading-none"
           aria-label="Umesha Shehani, Software Developer. Back to top"
@@ -73,11 +78,12 @@ export default function Navbar() {
 
         {/* Desktop links */}
         <div className="hidden md:flex items-center gap-4 lg:gap-6">
-          {navLinks.map((link) => (
+          {navLinks.map((link, index) => (
             <button
               key={link.href}
               onClick={() => handleLinkClick(link.href)}
-              className={`text-sm font-medium transition-all duration-200 relative ${
+              aria-current={activeSection === link.href.slice(1) ? "location" : undefined}
+              className={`living-index-nav-link text-sm font-medium transition-all duration-200 relative ${
                 activeSection === link.href.replace("#", "")
                   ? "text-neon-cyan glow-text-cyan"
                   : "text-text-secondary hover:text-text-primary"
@@ -85,11 +91,15 @@ export default function Navbar() {
             >
               {link.label}
               {activeSection === link.href.replace("#", "") && (
-                <motion.div
-                  layoutId="activeSection"
-                  className="absolute -bottom-1 left-0 right-0 h-0.5 bg-neon-cyan rounded-full"
-                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                />
+                <>
+                  <span key={link.href} className="living-index-nav-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                  <motion.span
+                    layoutId="activeSection"
+                    className="living-index-nav-rule"
+                    aria-hidden="true"
+                    transition={{ duration: reduceMotion ? 0 : 0.25, ease: "easeInOut" }}
+                  />
+                </>
               )}
             </button>
           ))}
@@ -137,27 +147,29 @@ export default function Navbar() {
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
+            initial={reduceMotion ? false : { opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3 }}
+            exit={reduceMotion ? { opacity: 1 } : { opacity: 0, height: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.25 }}
             className="md:hidden glass mt-2 mx-4 rounded-xl overflow-hidden"
           >
             <div className="flex flex-col py-4">
               {navLinks.map((link, i) => (
                 <motion.button
                   key={link.href}
-                  initial={{ opacity: 0, x: -20 }}
+                  initial={reduceMotion ? false : { opacity: 0, x: -8 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.05, duration: 0.2 }}
+                  transition={{ delay: reduceMotion ? 0 : i * 0.035, duration: reduceMotion ? 0 : 0.18 }}
                   onClick={() => handleLinkClick(link.href)}
-                  className={`px-6 py-3 text-left text-sm font-medium transition-colors ${
+                  aria-current={activeSection === link.href.slice(1) ? "location" : undefined}
+                  className={`living-index-mobile-link relative px-6 py-3 text-left text-sm font-medium transition-colors ${
                     activeSection === link.href.replace("#", "")
                       ? "text-neon-cyan"
                       : "text-text-secondary hover:text-text-primary"
                   }`}
                 >
                   {link.label}
+                  {activeSection === link.href.slice(1) && <span className="living-index-mobile-number" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>}
                 </motion.button>
               ))}
               <button type="button" onClick={() => handleLinkClick("#explore-my-work")} className="mx-6 mt-3 flex min-h-11 items-center gap-2.5 rounded-full border border-neon-cyan/45 px-4 text-left text-sm font-semibold text-text-primary">

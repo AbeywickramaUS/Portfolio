@@ -35,6 +35,7 @@ const galleryItems: GalleryItem[] = [
 
 export default function GlassGallery() {
   const [selectedItem, setSelectedItem] = useState<GalleryItem | null>(null);
+  const [activeTouchFrame, setActiveTouchFrame] = useState<string | null>(null);
   const sectionRef = useEntranceOnce();
 
   return (
@@ -58,6 +59,7 @@ export default function GlassGallery() {
               <div
                 key={item.id}
                 className="gallery-entrance-frame"
+                data-touch-active={activeTouchFrame === item.id}
               >
                 <div className="group relative w-full rounded-2xl overflow-hidden">
                   {/* Glass card wrapper */}
@@ -72,7 +74,7 @@ export default function GlassGallery() {
                         sizes="(max-width: 640px) 100vw, 50vw"
                       />
 
-                      <button type="button" onClick={() => setSelectedItem(item)} className="absolute inset-0 z-10 w-full" aria-label={`View ${item.title} full screen`} />
+                      <button type="button" onClick={() => setSelectedItem(item)} onPointerUp={(event) => { if (event.pointerType === "touch") setActiveTouchFrame(item.id); }} className="absolute inset-0 z-10 w-full" aria-label={`View ${item.title} full screen`} />
 
                       {/* Hover glass overlay */}
                       <div className="absolute inset-0 bg-gradient-to-t from-bg-base/90 via-bg-base/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-5">

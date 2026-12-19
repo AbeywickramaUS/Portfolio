@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import NeumorphicChip from "./NeumorphicChip";
 import { useEntranceOnce } from "./useEntranceOnce";
 
@@ -47,6 +48,7 @@ const tools = [
 
 export default function SkillsGrid() {
   const sectionRef = useEntranceOnce();
+  const [activeTouchCategory, setActiveTouchCategory] = useState<string | null>(null);
   return (
     <section ref={sectionRef} id="skills" className="section-padding relative z-10">
       <div className="max-w-6xl mx-auto skills-editorial-layout">
@@ -67,6 +69,12 @@ export default function SkillsGrid() {
               className="glass rounded-2xl p-6 skill-ledger-row"
               tabIndex={0}
               aria-label={`${category.title}: ${category.skills.join(", ")}`}
+              data-touch-active={activeTouchCategory === category.title}
+              onPointerUp={(event) => {
+                if (event.pointerType === "touch") {
+                  setActiveTouchCategory((current) => current === category.title ? null : category.title);
+                }
+              }}
             >
               <h3 className="text-lg font-semibold font-[family-name:var(--font-display)] text-text-primary mb-4 flex items-center gap-2">
                 {category.title}
