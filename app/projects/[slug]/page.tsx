@@ -30,7 +30,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             {project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="project-detail-button">Open live project ↗</a>}
           </div>
         </div>
-        {project.image && <div className="project-detail-image relative"><Image src={project.image} alt={project.imageAlt || project.title} fill className={project.slug === "gifmira" || project.slug === "pos-system" ? `object-contain ${project.slug === "pos-system" ? "bg-[#f4f4f0]" : "bg-[#fff6ef]"}` : "object-cover"} sizes="(max-width: 1200px) 100vw, 1100px" priority /></div>}
+        {project.image && <div className={`project-detail-image ${["moodmate", "meal-dish-mad"].includes(project.slug) ? "project-detail-image-portrait" : ""}`}>
+          <Image src={project.image} alt="" fill className="project-detail-image-backdrop" style={{ objectFit: "cover", filter: "blur(30px)", opacity: 0.3, transform: "scale(1.08)" }} sizes="(max-width: 1200px) 100vw, 1100px" aria-hidden="true" />
+          <Image src={project.image} alt={project.imageAlt || project.title} fill className="project-detail-image-main" style={{ objectFit: "contain", padding: "clamp(0.75rem, 2vw, 1.5rem)" }} sizes="(max-width: 1200px) 100vw, 1100px" priority />
+        </div>}
         <div className="project-detail-grid">
           <section><span className="project-detail-label">01 / PURPOSE</span><h2>Why it exists</h2><p>{project.purpose}</p></section>
           <section><span className="project-detail-label">02 / BUILD</span><h2>What I worked on</h2><p>{project.contribution}</p></section>

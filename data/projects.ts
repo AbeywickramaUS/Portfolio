@@ -22,7 +22,7 @@ export const portfolioProjects: PortfolioProject[] = [
     features: ["Two-step mood and location logging", "Recommendations with allergy filtering and alternatives", "Weekly trends and risk-level visualization", "Saved preferences and goals"],
     skills: ["Flutter", "Dart", "Provider", "SharedPreferences", "fl_chart", "Recommendation logic"],
     contribution: "Built the Flutter screens, state flow, recommendation interface, and preference controls documented in the repository.",
-    image: "/assets/projects/moodmate/01-home.png", imageAlt: "MoodMate mood tracking home screen",
+    image: "/assets/projects/showcase/moodmate.webp", imageAlt: "MoodMate mobile app showcase",
     repository: "https://github.com/AbeywickramaUS/MoodMate",
   },
   {
@@ -34,7 +34,7 @@ export const portfolioProjects: PortfolioProject[] = [
     contribution: "Implemented the calculator workflow, pricing logic, responsive interface, and local draft/history storage visible in the repository.",
     repository: "https://github.com/AbeywickramaUS/selling-price-calculator",
     liveUrl: "https://selling-price-calculator-delta.vercel.app",
-    logo: "/assets/projects/selling-price-calculator-logo.svg",
+    image: "/assets/projects/showcase/selling-price-calculator.webp", imageAlt: "Selling Price Calculator project showcase",
   },
   {
     slug: "gifmira", title: "GifMira", category: "Web · Commerce",
@@ -43,8 +43,8 @@ export const portfolioProjects: PortfolioProject[] = [
     features: ["Skincare, accessories, gift sets, and minis collections", "Product cards with add-to-bag actions", "Checkout that creates an order ID", "WhatsApp handoff with the order details"],
     skills: ["Next.js", "React", "E-commerce UI", "Responsive design", "WhatsApp ordering"],
     contribution: "Built a storefront experience with product discovery, bag and checkout flows, and a WhatsApp ordering handoff shown on the live site.",
-    image: "/assets/projects/gifmira-banner.png",
-    imageAlt: "GifMira gift shop banner with logo and gift products",
+    image: "/assets/projects/showcase/gifmira.png",
+    imageAlt: "GifMira gift shop showcase",
     liveUrl: "https://gifmira.vercel.app/",
   },
   {
@@ -54,8 +54,8 @@ export const portfolioProjects: PortfolioProject[] = [
     features: ["Checkout with receipt printing", "Stock receiving, expiry tracking, and corrections", "Returns, invoice voids, and borrower ledger", "Local MongoDB transactions for sales and stock consistency"],
     skills: ["React", "Vite", "Express", "MongoDB", "Electron", "JavaScript", "Receipt printing"],
     contribution: "Developed the React interface, local API and database workflows represented in the repository. The project includes tests for inventory and return scenarios.",
-    image: "/assets/projects/pos-super-mart-logo.jpg",
-    imageAlt: "Abeywickrama Super Mart logo for the POS System",
+    image: "/assets/projects/showcase/pos-system.webp",
+    imageAlt: "POS System retail checkout showcase",
     repository: "https://github.com/AbeywickramaUS/POS-system",
   },
   {
@@ -65,7 +65,8 @@ export const portfolioProjects: PortfolioProject[] = [
     features: ["Add employee name, age, and salary", "List records with a RecyclerView", "Open a record to edit or delete it", "Read and write data through Firebase Realtime Database"],
     skills: ["Kotlin", "Android", "Firebase Realtime Database", "RecyclerView", "CRUD"],
     contribution: "Implemented the Android activities and Firebase record operations visible in the repository. This repository contains an employee records app, not the Meal Dish Shop storefront shown elsewhere in the portfolio.",
-    logo: "/assets/projects/employee-records-logo.svg",
+    image: "/assets/projects/showcase/meal-dish.webp",
+    imageAlt: "Meal Dish mobile interface supplied as project artwork",
     repository: "https://github.com/AbeywickramaUS/Meal_Dish-MAD",
   },
   {
@@ -75,7 +76,7 @@ export const portfolioProjects: PortfolioProject[] = [
     features: ["Fish disease diagnosis interface", "Aquarium management workflow", "Mobile client connected to a Python backend"],
     skills: ["React Native", "Python", "REST APIs"],
     contribution: "Built a cross-platform mobile experience and backend integration, as described in the portfolio.",
-    image: "/assets/projects/aquavet/01-diagnosis.png", imageAlt: "AquaVet diagnosis interface",
+    image: "/assets/projects/showcase/aquavet.webp", imageAlt: "AquaVet mobile app showcase",
   },
   {
     slug: "tourism-management", title: "Tourism Management", category: "Web · Full stack",
@@ -84,7 +85,7 @@ export const portfolioProjects: PortfolioProject[] = [
     features: ["Full-stack web workflow", "JWT-based authentication", "Backend optimization"],
     skills: ["MongoDB", "Express", "React", "Node.js", "JWT"],
     contribution: "Worked on the full-stack application and backend, as described in the portfolio.",
-    image: "/assets/projects/tourism/01-landing.png", imageAlt: "Tourism Management landing page",
+    image: "/assets/projects/showcase/tourism-management.webp", imageAlt: "Tourism Management project showcase",
   },
   {
     slug: "e-commerce-platforms", title: "E-Commerce Platforms", category: "Web · Commerce",
@@ -93,7 +94,7 @@ export const portfolioProjects: PortfolioProject[] = [
     features: ["Commerce interface concepts", "Backend workflows", "Authentication work"],
     skills: ["MERN", "Java", "Authentication"],
     contribution: "Built commerce-related UI and backend work represented in the portfolio. A matching public source repository has not yet been confirmed.",
-    image: "/assets/projects/ecommerce/01-meal-dish-shop.png", imageAlt: "Meal Dish Shop interface",
+    image: "/assets/projects/showcase/e-commerce-platforms.webp", imageAlt: "E-commerce platform showcase",
   },
 ];
 

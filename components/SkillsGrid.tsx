@@ -1,7 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
 import NeumorphicChip from "./NeumorphicChip";
+import { useEntranceOnce } from "./useEntranceOnce";
 
 const skillCategories = [
   {
@@ -45,93 +45,51 @@ const tools = [
   { name: "Figma", primary: false },
 ];
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.04 },
-  },
-};
-
-const chipVariants = {
-  hidden: { opacity: 0, y: 15, scale: 0.95 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: { duration: 0.3, ease: "easeOut" as const },
-  },
-};
-
 export default function SkillsGrid() {
+  const sectionRef = useEntranceOnce();
   return (
-    <section id="skills" className="section-padding relative z-10">
-      <div className="max-w-6xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.6 }}
-        >
+    <section ref={sectionRef} id="skills" className="section-padding relative z-10">
+      <div className="max-w-6xl mx-auto skills-editorial-layout">
+        <div>
+          <p className="editorial-eyebrow">01 <span>/</span> CAPABILITIES</p>
           <h2 className="text-3xl sm:text-4xl font-bold font-[family-name:var(--font-display)] mb-2">
-            Technical <span className="gradient-text">Skills</span>
+            <span>Technical</span> <span className="gradient-text">Skills</span>
           </h2>
+          <p className="skills-editorial-intro">A practical toolkit for designing, building, and refining software.</p>
           <div className="w-16 h-1 bg-gradient-to-r from-neon-cyan to-neon-violet rounded-full mb-10" />
-        </motion.div>
+        </div>
 
         {/* Skill Categories */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
-          {skillCategories.map((category, catIndex) => (
-            <motion.div
+        <div className="skills-ledger grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+          {skillCategories.map((category) => (
+            <div
               key={category.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 0.5, delay: catIndex * 0.1 }}
-              className="glass rounded-2xl p-6"
+              className="glass rounded-2xl p-6 skill-ledger-row"
+              tabIndex={0}
+              aria-label={`${category.title}: ${category.skills.join(", ")}`}
             >
               <h3 className="text-lg font-semibold font-[family-name:var(--font-display)] text-text-primary mb-4 flex items-center gap-2">
-                <span className="text-xl">{category.icon}</span>
                 {category.title}
               </h3>
-              <motion.div
-                variants={containerVariants}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                className="flex flex-wrap gap-3"
-              >
+              <div className="flex flex-wrap gap-3">
                 {category.skills.map((skill) => (
-                  <motion.div key={skill} variants={chipVariants}>
+                  <div key={skill}>
                     <NeumorphicChip>{skill}</NeumorphicChip>
-                  </motion.div>
+                  </div>
                 ))}
-              </motion.div>
-            </motion.div>
+              </div>
+            </div>
           ))}
         </div>
 
         {/* Tools & IDEs */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-50px" }}
-          transition={{ duration: 0.5, delay: 0.3 }}
-          className="glass rounded-2xl p-6"
-        >
+        <div className="skills-toolbox glass rounded-2xl p-6">
           <h3 className="text-lg font-semibold font-[family-name:var(--font-display)] text-text-primary mb-4 flex items-center gap-2">
-            <span className="text-xl">🛠️</span>
             Tools & Development Environments
           </h3>
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            className="flex flex-wrap gap-3"
-          >
+          <div className="flex flex-wrap gap-3">
             {tools.map((tool) => (
-              <motion.div key={tool.name} variants={chipVariants}>
+              <div key={tool.name}>
                 <NeumorphicChip glowCyan={tool.primary}>
                   {tool.primary && (
                     <span className="mr-2 text-base">✦</span>
@@ -143,10 +101,10 @@ export default function SkillsGrid() {
                     </span>
                   )}
                 </NeumorphicChip>
-              </motion.div>
+              </div>
             ))}
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       </div>
     </section>
   );

@@ -3,57 +3,29 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
+import { useEntranceOnce } from "./useEntranceOnce";
 
 export interface GalleryItem {
   id: string;
-  src?: string;
+  src: string;
   alt: string;
   title: string;
   category: string;
   liveUrl?: string;
-  logo?: string;
 }
 
 const galleryItems: GalleryItem[] = [
   {
-    id: "moodmate-home",
-    src: "/assets/projects/moodmate/01-home.png",
-    alt: "Moodmate — AI-powered mood tracking home screen",
-    title: "Moodmate",
-    category: "Mobile App",
-  },
-  {
-    id: "aquavet-diagnosis",
-    src: "/assets/projects/aquavet/01-diagnosis.png",
-    alt: "AquaVet — Fish disease diagnosis interface",
-    title: "AquaVet",
-    category: "Mobile App",
-  },
-  {
-    id: "tourism-landing",
-    src: "/assets/projects/tourism/01-landing.png",
-    alt: "Tourism Management — Landing page",
-    title: "Tourism Platform",
-    category: "Web App",
-  },
-  {
-    id: "ecommerce-meal",
-    src: "/assets/projects/ecommerce/01-meal-dish-shop.png",
-    alt: "Meal Dish Shop — E-commerce storefront",
-    title: "Meal Dish Shop",
-    category: "Web App",
-  },
-  {
     id: "selling-price-calculator",
+    src: "/assets/projects/showcase/selling-price-calculator.webp",
     alt: "Selling Price Calculator live web application",
     title: "Selling Price Calculator",
     category: "Web App",
     liveUrl: "https://selling-price-calculator-delta.vercel.app/",
-    logo: "/assets/projects/selling-price-calculator-logo.svg",
   },
   {
     id: "gifmira",
-    src: "/assets/projects/gifmira-banner.png",
+    src: "/assets/projects/showcase/gifmira.png",
     alt: "GifMira live web application",
     title: "GifMira",
     category: "Web App",
@@ -61,27 +33,16 @@ const galleryItems: GalleryItem[] = [
   },
 ];
 
-const categories = ["All", ...Array.from(new Set(galleryItems.map((i) => i.category)))];
-
 export default function GlassGallery() {
-  const [activeFilter, setActiveFilter] = useState("All");
   const [selectedItem, setSelectedItem] = useState<GalleryItem | null>(null);
-
-  const filtered =
-    activeFilter === "All"
-      ? galleryItems
-      : galleryItems.filter((i) => i.category === activeFilter);
+  const sectionRef = useEntranceOnce();
 
   return (
-    <section id="gallery" className="section-padding relative z-10">
+    <section ref={sectionRef} id="gallery" className="section-padding relative z-10">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.6 }}
-        >
+        <div>
+          <p className="editorial-eyebrow">03 <span>/</span> LIVE PROJECTS</p>
           <h2 className="text-3xl sm:text-4xl font-bold font-[family-name:var(--font-display)] mb-2">
             Project <span className="gradient-text">Gallery</span>
           </h2>
@@ -89,60 +50,29 @@ export default function GlassGallery() {
           <p className="text-text-secondary text-base mb-8 max-w-xl">
             Explore screenshots and open live web projects.
           </p>
-        </motion.div>
-
-        {/* Filter Tabs */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.4, delay: 0.15 }}
-          className="flex flex-wrap gap-3 mb-10"
-        >
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setActiveFilter(cat)}
-              className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 border ${
-                activeFilter === cat
-                  ? "bg-neon-cyan/15 text-neon-cyan border-neon-cyan/40 glow-cyan"
-                  : "bg-bg-elevated/60 text-text-secondary border-white/5 hover:border-neon-cyan/20 hover:text-text-primary"
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
-        </motion.div>
+        </div>
 
         {/* Gallery Grid */}
-        <motion.div
-          layout
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
-        >
-          <AnimatePresence mode="popLayout">
-            {filtered.map((item, i) => (
-              <motion.div
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {galleryItems.map((item) => (
+              <div
                 key={item.id}
-                layout
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.4, delay: i * 0.06 }}
+                className="gallery-entrance-frame"
               >
                 <div className="group relative w-full rounded-2xl overflow-hidden">
                   {/* Glass card wrapper */}
                   <div className="glass rounded-2xl overflow-hidden transition-all duration-400 group-hover:border-neon-cyan/30 group-hover:shadow-[0_0_30px_rgba(57,198,214,0.12)]">
                     {/* Image */}
                     <div className="relative w-full aspect-video overflow-hidden">
-                      {item.src ? <Image
+                      <Image
                         src={item.src}
                         alt={item.alt}
                         fill
-                        className={`${item.id === "gifmira" ? "object-contain bg-[#fff6ef]" : "object-cover"} transition-transform duration-500 group-hover:scale-110`}
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      /> : <div className="gallery-live-preview"><span className="gallery-live-preview-kicker">LIVE PROJECT</span>{item.logo && <Image src={item.logo} alt={`${item.title} logo`} width={64} height={64} className="gallery-live-logo" />}<strong>{item.title}</strong><span className="gallery-live-preview-symbol" aria-hidden="true">↗</span></div>}
+                        className="gallery-frame-image object-contain bg-bg-elevated p-2"
+                        sizes="(max-width: 640px) 100vw, 50vw"
+                      />
 
-                      {item.src && <button type="button" onClick={() => setSelectedItem(item)} className="absolute inset-0 z-10 w-full" aria-label={`View ${item.title} full screen`} />}
+                      <button type="button" onClick={() => setSelectedItem(item)} className="absolute inset-0 z-10 w-full" aria-label={`View ${item.title} full screen`} />
 
                       {/* Hover glass overlay */}
                       <div className="absolute inset-0 bg-gradient-to-t from-bg-base/90 via-bg-base/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-5">
@@ -175,7 +105,7 @@ export default function GlassGallery() {
                     </div>
 
                     {/* Bottom info bar */}
-                    <div className="px-4 py-3 flex items-center justify-between">
+                    <div className="gallery-frame-caption px-4 py-3 flex items-center justify-between">
                       <span className="text-text-primary text-sm font-medium truncate">
                         {item.title}
                       </span>
@@ -186,15 +116,14 @@ export default function GlassGallery() {
                     {item.liveUrl && <a href={item.liveUrl} target="_blank" rel="noopener noreferrer" className="gallery-live-link">View in browser <span aria-hidden="true">↗</span></a>}
                   </div>
                 </div>
-              </motion.div>
+              </div>
             ))}
-          </AnimatePresence>
-        </motion.div>
+        </div>
       </div>
 
       {/* ─── Lightbox Modal ─── */}
       <AnimatePresence>
-        {selectedItem?.src && (
+        {selectedItem && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}

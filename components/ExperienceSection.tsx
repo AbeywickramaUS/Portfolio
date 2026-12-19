@@ -1,32 +1,24 @@
 "use client";
 
-import { motion } from "framer-motion";
 import GlassCard from "./GlassCard";
+import { useEntranceOnce } from "./useEntranceOnce";
 
 export default function ExperienceSection() {
+  const sectionRef = useEntranceOnce();
   return (
-    <section id="experience" className="section-padding relative z-10">
+    <section ref={sectionRef} id="experience" className="section-padding relative z-10">
       <div className="max-w-6xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.6 }}
-        >
+        <div>
+          <p className="editorial-eyebrow">04 <span>/</span> EXPERIENCE & EDUCATION</p>
           <h2 className="text-3xl sm:text-4xl font-bold font-[family-name:var(--font-display)] mb-2">
             <span className="gradient-text">Experience</span> & Education
           </h2>
           <div className="w-16 h-1 bg-gradient-to-r from-neon-cyan to-neon-violet rounded-full mb-10" />
-        </motion.div>
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Experience */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-50px" }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-          >
+          <div className="experience-entry">
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-xl flex items-center justify-center neumorph text-lg">
                 💼
@@ -37,18 +29,18 @@ export default function ExperienceSection() {
             </div>
 
             {/* Timeline */}
-            <div className="relative pl-8 border-l-2 border-neon-cyan/20">
-              <div className="absolute left-[-5px] top-0 w-2 h-2 rounded-full bg-neon-cyan glow-cyan" />
+            <div className="experience-timeline relative pl-8 border-l-2 border-neon-cyan/20">
+              <div className="experience-dot absolute left-[-5px] top-0 w-2 h-2 rounded-full bg-neon-cyan glow-cyan" />
               <GlassCard className="p-6 mb-4">
                 <div className="flex flex-wrap items-center gap-2 mb-2">
                   <span className="text-xs px-3 py-1 rounded-full bg-neon-cyan/10 text-neon-cyan border border-neon-cyan/20">
                     2024 — 2025
                   </span>
                 </div>
-                <h4 className="text-lg font-semibold text-text-primary mb-1">
+                <h4 className="experience-role text-lg font-semibold text-text-primary mb-1">
                   Software Engineer
                 </h4>
-                <p className="text-neon-violet text-sm font-medium mb-3">
+                <p className="experience-company text-neon-violet text-sm font-medium mb-3">
                   Gamage Recruiters (Pvt) Ltd, Panadura
                 </p>
                 <ul className="space-y-2 text-text-secondary text-sm">
@@ -69,15 +61,10 @@ export default function ExperienceSection() {
                 </ul>
               </GlassCard>
             </div>
-          </motion.div>
+          </div>
 
           {/* Education */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-50px" }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-          >
+          <div>
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-xl flex items-center justify-center neumorph text-lg">
                 🎓
@@ -108,7 +95,7 @@ export default function ExperienceSection() {
                 </p>
               </GlassCard>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

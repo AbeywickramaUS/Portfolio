@@ -100,7 +100,7 @@ export default function Navbar() {
           onClick={() => handleLinkClick("#explore-my-work")}
           className="hidden min-h-10 shrink-0 items-center gap-2.5 rounded-full border border-neon-cyan/45 bg-neon-cyan/5 px-3.5 text-xs font-semibold text-text-primary transition-colors hover:border-neon-cyan hover:bg-neon-cyan/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon-cyan lg:inline-flex"
         >
-          <span className="relative flex h-4 w-4 items-center justify-center rounded-full bg-neon-cyan/15" aria-hidden="true"><span className="h-2 w-2 rounded-full bg-neon-cyan shadow-[0_0_10px_#39C6D6]" /></span>
+          <span className="relative flex h-4 w-4 items-center justify-center rounded-full bg-neon-cyan/15" aria-hidden="true"><span className="h-2 w-2 rounded-full bg-neon-cyan" /></span>
           Open to opportunities
         </button>
 
@@ -161,7 +161,7 @@ export default function Navbar() {
                 </motion.button>
               ))}
               <button type="button" onClick={() => handleLinkClick("#explore-my-work")} className="mx-6 mt-3 flex min-h-11 items-center gap-2.5 rounded-full border border-neon-cyan/45 px-4 text-left text-sm font-semibold text-text-primary">
-                <span className="h-2 w-2 rounded-full bg-neon-cyan shadow-[0_0_10px_#39C6D6]" aria-hidden="true" />
+                <span className="h-2 w-2 rounded-full bg-neon-cyan" aria-hidden="true" />
                 Open to opportunities
               </button>
             </div>

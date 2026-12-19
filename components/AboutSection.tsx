@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent, PointerEvent } from "react";
 import Image from "next/image";
 
@@ -9,27 +9,11 @@ const MAX_SPLIT = 98;
 
 export default function AboutSection() {
   const stageRef = useRef<HTMLDivElement>(null);
-  const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSplit = useRef(50);
   const [split, setSplit] = useState(50);
-  const [idle, setIdle] = useState(true);
   const [dragging, setDragging] = useState(false);
   const [revealedSide, setRevealedSide] = useState<"photo" | "story" | null>(null);
   const movingBlur = Math.min(6, Math.max(2, Math.abs(split - 50) * 0.45));
-
-  useEffect(() => () => {
-    if (idleTimer.current) clearTimeout(idleTimer.current);
-  }, []);
-
-  const returnToCenter = () => {
-    if (idleTimer.current) clearTimeout(idleTimer.current);
-    idleTimer.current = setTimeout(() => {
-      setSplit(50);
-      lastSplit.current = 50;
-      setRevealedSide(null);
-      setIdle(true);
-    }, 5000);
-  };
 
   const moveToPointer = (clientX: number) => {
     const rect = stageRef.current?.getBoundingClientRect();
@@ -45,9 +29,7 @@ export default function AboutSection() {
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     event.currentTarget.setPointerCapture(event.pointerId);
-    setIdle(false);
     setDragging(true);
-    if (idleTimer.current) clearTimeout(idleTimer.current);
     moveToPointer(event.clientX);
   };
 
@@ -62,7 +44,6 @@ export default function AboutSection() {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
     setDragging(false);
-    returnToCenter();
   };
 
   const onSliderKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -74,11 +55,9 @@ export default function AboutSection() {
     else return;
     event.preventDefault();
     const clamped = Math.min(MAX_SPLIT, Math.max(MIN_SPLIT, next));
-    setIdle(false);
     setRevealedSide(clamped > split ? "photo" : "story");
     lastSplit.current = clamped;
     setSplit(clamped);
-    returnToCenter();
   };
 
   return (
@@ -86,7 +65,7 @@ export default function AboutSection() {
       <div className="mx-auto max-w-6xl">
         <div
           ref={stageRef}
-          className={`about-curtain ${idle ? "about-curtain-idle" : ""} ${dragging ? "about-curtain-dragging" : ""}`}
+          className={`about-curtain ${dragging ? "about-curtain-dragging" : ""}`}
           data-reveal={revealedSide ?? undefined}
           style={{ "--curtain-position": `${split}%`, "--moving-blur": `${movingBlur}px` } as CSSProperties}
         >
@@ -106,7 +85,7 @@ export default function AboutSection() {
           <div className="about-curtain-story">
             <div className="about-story-content">
               <div className="about-story-kicker"><span>About</span><i aria-hidden="true" /></div>
-              <h1 className="about-story-title">Umesha Shehani <em>Abeywickrama</em></h1>
+              <h1 className="about-story-title"><span>Umesha Shehani</span> <em>Abeywickrama</em></h1>
               <p className="about-story-role">Web &amp; Mobile Developer</p>
               <p className="about-story-lead">Thoughtful design. Reliable code.</p>
               <div className="about-story-copy">
@@ -142,6 +121,7 @@ export default function AboutSection() {
             onKeyDown={onSliderKeyDown}
           >
             <span className="about-curtain-grip" aria-hidden="true">
+              <svg className="about-grip-trace" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" stroke="currentColor" strokeWidth="2" /></svg>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <path d="m9 7-5 5 5 5M15 7l5 5-5-5" />
               </svg>
@@ -151,10 +131,10 @@ export default function AboutSection() {
 
         <div className="mt-5 flex flex-wrap justify-end gap-5">
           <div className="flex flex-wrap gap-3">
-            <a href="#projects" className="inline-flex min-h-11 items-center rounded-xl bg-neon-cyan px-5 py-2 font-semibold text-bg-base transition-colors hover:bg-text-primary">
+            <a href="#projects" className="about-action about-action-primary inline-flex min-h-11 items-center rounded-xl bg-neon-cyan px-5 py-2 font-semibold text-bg-base transition-colors hover:bg-text-primary">
               View projects
             </a>
-            <a href="#contact" className="inline-flex min-h-11 items-center rounded-xl border border-neon-cyan/40 px-5 py-2 font-semibold text-neon-cyan transition-colors hover:border-neon-cyan hover:bg-neon-cyan/10">
+            <a href="#contact" className="about-action inline-flex min-h-11 items-center rounded-xl border border-neon-cyan/40 px-5 py-2 font-semibold text-neon-cyan transition-colors hover:border-neon-cyan hover:bg-neon-cyan/10">
               Contact me
             </a>
           </div>

@@ -1,7 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
 import GlassCard from "./GlassCard";
+import { useEntranceOnce } from "./useEntranceOnce";
 
 const contactLinks = [
   {
@@ -27,30 +27,22 @@ const contactLinks = [
 ];
 
 export default function ContactPanel() {
+  const sectionRef = useEntranceOnce();
   return (
-    <section id="contact" className="section-padding relative z-10">
+    <section ref={sectionRef} id="contact" className="section-padding relative z-10">
       <div className="mx-auto max-w-4xl text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.6 }}
-        >
-          <h2 className="mb-2 font-[family-name:var(--font-display)] text-3xl font-bold sm:text-4xl">
-            Get in <span className="gradient-text">Touch</span>
+        <div>
+          <p className="editorial-eyebrow">06 <span>/</span> CONTACT</p>
+          <h2 className="contact-editorial-heading mb-2 font-[family-name:var(--font-display)] text-3xl font-bold sm:text-4xl">
+            <span>Let&apos;s</span> <span>make it</span> <em>useful.</em>
           </h2>
           <div className="mx-auto mb-6 h-1 w-16 rounded-full bg-gradient-to-r from-neon-cyan to-neon-violet" />
           <p className="mx-auto mb-10 max-w-xl text-lg text-text-secondary">
             Have a project or an opportunity to discuss? I&apos;d be glad to connect.
           </p>
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-        >
+        <div className="contact-actions">
           <GlassCard className="contact-card p-8 md:p-10">
             <div className="contact-icon-row" aria-label="Contact options">
               {contactLinks.map(({ label, href, icon }) => (
@@ -94,7 +86,7 @@ export default function ContactPanel() {
               </span>
             </a>
           </GlassCard>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
