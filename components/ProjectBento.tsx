@@ -3,37 +3,51 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import GlassCard from "./GlassCard";
 import { portfolioProjects } from "@/data/projects";
 import { useEntranceOnce } from "./useEntranceOnce";
+import { useNavScene } from "./useNavScene";
 
 const projectOrder = ["moodmate", "aquavet", "gifmira", "pos-system", "tourism-management", "e-commerce-platforms", "selling-price-calculator", "meal-dish-mad"];
 const selectedProjects = projectOrder.map((slug) => portfolioProjects.find((project) => project.slug === slug)).filter((project): project is (typeof portfolioProjects)[number] => Boolean(project));
+const groupSize = 3;
+const groupCount = Math.ceil(selectedProjects.length / groupSize);
 
 export default function ProjectBento() {
   const sectionRef = useEntranceOnce();
+  const { sceneRef, playId } = useNavScene("projects");
   const touchStart = useRef<{ x: number; y: number } | null>(null);
-  const [activeTouchProject, setActiveTouchProject] = useState<string | null>(null);
+  const frameRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const groupIndex = Math.floor(activeIndex / groupSize);
+  const showcaseProjects = selectedProjects.slice(groupIndex * groupSize, (groupIndex + 1) * groupSize);
+  const activeProject = selectedProjects[activeIndex];
 
-  const finishTouch = (index: number, x: number, y: number) => {
+  const selectGroup = (nextGroup: number) => {
+    if (nextGroup < 0 || nextGroup >= groupCount) return;
+    setActiveIndex(nextGroup * groupSize);
+  };
+
+  const handleFrameKey = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const current = groupIndex * groupSize + index;
+    const next = event.key === "ArrowRight" ? (current + 1) % selectedProjects.length
+      : event.key === "ArrowLeft" ? (current + selectedProjects.length - 1) % selectedProjects.length
+      : event.key === "Home" ? groupIndex * groupSize
+      : event.key === "End" ? groupIndex * groupSize + showcaseProjects.length - 1
+      : null;
+    if (next === null) return;
+    event.preventDefault();
+    setActiveIndex(next);
+    requestAnimationFrame(() => frameRefs.current[next]?.focus());
+  };
+
+  const finishTouch = (x: number, y: number) => {
     const start = touchStart.current;
     touchStart.current = null;
     if (!start) return;
     const dx = x - start.x;
     const dy = y - start.y;
     if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-      const nextIndex = Math.min(selectedProjects.length - 1, Math.max(0, index + (dx < 0 ? 1 : -1)));
-      const next = selectedProjects[nextIndex];
-      setActiveTouchProject(next.slug);
-      if (nextIndex !== index) {
-        document.getElementById(`project-${next.slug}`)?.scrollIntoView({
-          block: "nearest",
-          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-        });
-      }
-    } else if (Math.abs(dx) < 12 && Math.abs(dy) < 12) {
-      const slug = selectedProjects[index].slug;
-      setActiveTouchProject((current) => current === slug ? null : slug);
+      selectGroup(groupIndex + (dx < 0 ? 1 : -1));
     }
   };
 
@@ -46,33 +60,58 @@ export default function ProjectBento() {
           <p className="selected-work-intro">Projects across mobile, web, and practical business software.</p>
           <div className="mb-10 h-1 w-16 rounded-full bg-gradient-to-r from-neon-cyan to-neon-violet" />
         </div>
-        <div className="selected-work-grid">
-          {selectedProjects.map((project, index) => (
-            <div
-              key={project.slug}
-              data-touch-active={activeTouchProject === project.slug}
-              className={index === 0 ? "project-featured" : index < 3 ? "project-spotlight" : index < 6 ? "project-strip" : "project-secondary"}
-              onTouchStart={(event) => { touchStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY }; }}
-              onTouchEnd={(event) => { finishTouch(index, event.changedTouches[0].clientX, event.changedTouches[0].clientY); }}
-              onTouchCancel={() => { touchStart.current = null; }}
-            >
-              <GlassCard hover={false} className="project-card h-full overflow-hidden" id={`project-${project.slug}`}>
-                <div className="project-card-visual relative" style={{ aspectRatio: "16 / 10" }}>
-                  {project.image ? <>
-                    <Image src={project.image} alt="" fill className="project-card-image-backdrop" style={{ objectFit: "cover", filter: "blur(22px)", opacity: 0.35, transform: "scale(1.12)" }} sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" aria-hidden="true" />
-                    <Image src={project.image} alt={project.imageAlt || project.title} fill className="project-card-image" style={{ objectFit: "contain", padding: "0.45rem" }} sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" />
-                  </> : project.logo ? <Image src={project.logo} alt={`${project.title} logo`} width={128} height={128} className="project-card-logo" /> : <span className="project-card-monogram" aria-hidden="true">{project.title.split(" ").map((word) => word[0]).join("").slice(0, 3)}</span>}
-                </div>
-                <div className="project-card-content">
-                  <span className="project-card-category">{project.category}</span>
-                  <h3>{project.title}</h3>
-                  <p>{project.summary}</p>
-                  <div className="project-card-skills">{project.skills.slice(0, 4).map((skill) => <span key={skill}>{skill}</span>)}</div>
-                  <Link className="project-card-link" href={`/projects/${project.slug}`}>View in browser <span aria-hidden="true">↗</span></Link>
-                </div>
-              </GlassCard>
+        <div ref={sceneRef} className="work-forge">
+          <div
+            key={`${playId}-${groupIndex}`}
+            className={`work-forge-stage ${playId > 0 ? "is-playing" : ""}`}
+            data-count={showcaseProjects.length}
+            aria-label={`Project group ${groupIndex + 1} of ${groupCount}`}
+            onTouchStart={(event) => { touchStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY }; }}
+            onTouchEnd={(event) => finishTouch(event.changedTouches[0].clientX, event.changedTouches[0].clientY)}
+            onTouchCancel={() => { touchStart.current = null; }}
+          >
+            <span className="work-forge-u" aria-hidden="true">U</span>
+            {showcaseProjects.map((project, index) => (
+              <button
+                key={project.slug}
+                ref={(element) => { frameRefs.current[groupIndex * groupSize + index] = element; }}
+                type="button"
+                className={`work-forge-frame work-forge-frame-${index}`}
+                data-active={activeProject.slug === project.slug}
+                aria-label={`Show ${project.title} project`}
+                aria-pressed={activeProject.slug === project.slug}
+                onClick={() => setActiveIndex(groupIndex * groupSize + index)}
+                onFocus={() => setActiveIndex(groupIndex * groupSize + index)}
+                onKeyDown={(event) => handleFrameKey(event, index)}
+              >
+                <span className="work-forge-frame-inner">
+                  {project.image && <Image src={project.image} alt={project.imageAlt || project.title} fill sizes="(max-width: 768px) 45vw, 220px" />}
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className="work-forge-details" aria-live="polite">
+            <p className="work-forge-kicker">PROJECT <span>{String(activeIndex + 1).padStart(2, "0")} / {String(selectedProjects.length).padStart(2, "0")}</span></p>
+            <h3>{activeProject.title}</h3>
+            <p>{activeProject.summary}</p>
+            <ul aria-label="Technologies used">
+              {activeProject.skills.map((skill) => <li key={skill}>{skill}</li>)}
+            </ul>
+            <div className="work-forge-links">
+              <Link href={`/projects/${activeProject.slug}`}>View project <span aria-hidden="true">↗</span></Link>
+              {activeProject.repository && <a href={activeProject.repository} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>}
+              {activeProject.liveUrl && <a href={activeProject.liveUrl} target="_blank" rel="noopener noreferrer">Live site <span aria-hidden="true">↗</span></a>}
             </div>
-          ))}
+          </div>
+        </div>
+        <div className="work-forge-pagination" aria-label="Project groups">
+          <button type="button" onClick={() => selectGroup(groupIndex - 1)} disabled={groupIndex === 0} aria-label="Previous project group">← <span>Previous</span></button>
+          <div className="work-forge-pages">
+            {Array.from({ length: groupCount }, (_, index) => (
+              <button key={index} type="button" onClick={() => selectGroup(index)} aria-current={groupIndex === index ? "page" : undefined} aria-label={`Show project group ${index + 1}`}>{String(index + 1).padStart(2, "0")}</button>
+            ))}
+          </div>
+          <button type="button" onClick={() => selectGroup(groupIndex + 1)} disabled={groupIndex === groupCount - 1} aria-label="Next project group"><span>Next</span> →</button>
         </div>
       </div>
     </section>

@@ -6,7 +6,7 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 const navLinks = [
   { href: "#about", label: "About" },
   { href: "#skills", label: "Skills" },
-  { href: "#projects", label: "Projects" },
+  { href: "#projects", label: "Work" },
   { href: "#gallery", label: "Gallery" },
   { href: "#experience", label: "Experience" },
   { href: "#contact", label: "Contact" },
@@ -46,6 +46,9 @@ export default function Navbar() {
   const handleLinkClick = (href: string) => {
     setIsOpen(false);
     if (navLinks.some((link) => link.href === href)) setActiveSection(href.slice(1));
+    if (href === "#projects" || href === "#experience") {
+      window.dispatchEvent(new CustomEvent("portfolio:navigate", { detail: { section: href.slice(1) } }));
+    }
     const el = document.querySelector(href);
     if (el) {
       el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });

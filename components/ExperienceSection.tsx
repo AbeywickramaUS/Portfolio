@@ -2,9 +2,11 @@
 
 import GlassCard from "./GlassCard";
 import { useEntranceOnce } from "./useEntranceOnce";
+import { useNavScene } from "./useNavScene";
 
 export default function ExperienceSection() {
   const sectionRef = useEntranceOnce();
+  const { sceneRef, playId } = useNavScene("experience");
   return (
     <section ref={sectionRef} id="experience" className="section-padding relative z-10">
       <div className="max-w-6xl mx-auto">
@@ -28,8 +30,20 @@ export default function ExperienceSection() {
               </h3>
             </div>
 
-            {/* Timeline */}
-            <div className="experience-timeline relative pl-8 border-l-2 border-neon-cyan/20">
+            <div className="experience-content">
+              <div ref={sceneRef} className="experience-milestone-scene" aria-hidden="true">
+                <div key={playId} className={`experience-scene-motion ${playId > 0 ? "is-playing" : ""}`}>
+                  <span className="experience-scene-u">U</span>
+                  <span className="experience-scene-baseline" />
+                  <span className="experience-scene-block experience-scene-block-one" />
+                  <span className="experience-scene-block experience-scene-block-two" />
+                  <span className="experience-scene-block experience-scene-block-three" />
+                  <span className="experience-scene-connector" />
+                </div>
+              </div>
+
+              {/* Timeline */}
+              <div className="experience-timeline relative pl-8 border-l-2 border-neon-cyan/20">
               <div className="experience-dot absolute left-[-5px] top-0 w-2 h-2 rounded-full bg-neon-cyan glow-cyan" />
               <GlassCard className="p-6 mb-4">
                 <div className="flex flex-wrap items-center gap-2 mb-2">
@@ -60,7 +74,13 @@ export default function ExperienceSection() {
                   </li>
                 </ul>
               </GlassCard>
+              </div>
             </div>
+            <ol className="experience-stage-labels" aria-label="Internship journey">
+              <li><span>01</span> Orientation and learning</li>
+              <li><span>02</span> Building features and APIs</li>
+              <li><span>03</span> Integrating work and presenting demos</li>
+            </ol>
           </div>
 
           {/* Education */}

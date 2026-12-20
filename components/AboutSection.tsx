@@ -3,11 +3,13 @@
 import { useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent, PointerEvent } from "react";
 import Image from "next/image";
+import { useEntranceOnce } from "./useEntranceOnce";
 
 const MIN_SPLIT = 2;
 const MAX_SPLIT = 98;
 
 export default function AboutSection() {
+  const sectionRef = useEntranceOnce();
   const stageRef = useRef<HTMLDivElement>(null);
   const lastSplit = useRef(50);
   const [split, setSplit] = useState(50);
@@ -61,7 +63,7 @@ export default function AboutSection() {
   };
 
   return (
-    <section id="about" className="about-section section-padding relative z-10 pt-28 md:pt-36">
+    <section ref={sectionRef} id="about" className="about-section section-padding relative z-10 pt-28 md:pt-36">
       <div className="mx-auto max-w-6xl">
         <div
           ref={stageRef}

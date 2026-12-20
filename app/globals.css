@@ -938,19 +938,22 @@ nav.fixed button:focus-visible { outline-color: var(--neon-cyan); }
 #contact .contact-icon-link { border-radius: 2px; }
 @media (max-width: 767px) { #contact h2.contact-editorial-heading { font-size: clamp(3rem,13vw,5rem); } }
 
-/* One-time About entrance. Each animation holds its finished frame. */
-.about-curtain-photo { animation: about-photo-reveal 650ms cubic-bezier(.25,.7,.2,1) both; }
-.about-story-title > span { display: inline-block; animation: about-name-rise 500ms ease-out 480ms both; }
-.about-story-title em { animation: about-surname-reveal 540ms cubic-bezier(.25,.7,.2,1) 820ms both; }
-.about-story-role, .about-story-lead { animation: about-copy-arrive 400ms ease-out 1250ms both; }
-.about-story-copy { animation: about-copy-arrive 480ms ease-out 1450ms both; }
-.about-story-facts > div { animation: about-copy-arrive 400ms ease-out both; }
-.about-story-facts > div:nth-child(1) { animation-delay: 1750ms; }
-.about-story-facts > div:nth-child(2) { animation-delay: 1840ms; }
-.about-story-facts > div:nth-child(3) { animation-delay: 1930ms; }
-.about-curtain-grip { position: relative; animation: about-grip-border 650ms linear 1050ms both; }
+/* One-time About entrance. Each animation holds its finished frame. Scene timing is scoped in experience-scene.css. */
+#about.is-entered .about-curtain-photo { animation: about-photo-reveal 650ms cubic-bezier(.25,.7,.2,1) both; }
+.about-story-title > span { display: inline-block; }
+#about.is-entered .about-story-title > span { animation: about-name-rise 500ms ease-out 480ms both; }
+#about.is-entered .about-story-title em { animation: about-surname-reveal 540ms cubic-bezier(.25,.7,.2,1) 820ms both; }
+#about.is-entered .about-story-role, #about.is-entered .about-story-lead { animation: about-copy-arrive 400ms ease-out 1250ms both; }
+#about.is-entered .about-story-copy { animation: about-copy-arrive 480ms ease-out 1450ms both; }
+#about.is-entered .about-story-facts > div { animation: about-copy-arrive 400ms ease-out both; }
+#about.is-entered .about-story-facts > div:nth-child(1) { animation-delay: 1750ms; }
+#about.is-entered .about-story-facts > div:nth-child(2) { animation-delay: 1840ms; }
+#about.is-entered .about-story-facts > div:nth-child(3) { animation-delay: 1930ms; }
+.about-curtain-grip { position: relative; }
+#about.is-entered .about-curtain-grip { animation: about-grip-border 650ms linear 1050ms both; }
 .about-curtain-grip .about-grip-trace { position: absolute; inset: 0; width: 48px; height: 48px; pointer-events: none; transform: rotate(-90deg); }
-.about-grip-trace circle { stroke-dasharray: 139; stroke-dashoffset: 139; animation: about-trace 650ms linear 1050ms both; }
+.about-grip-trace circle { stroke-dasharray: 139; stroke-dashoffset: 139; }
+#about.is-entered .about-grip-trace circle { animation: about-trace 650ms linear 1050ms both; }
 @keyframes about-photo-reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes about-name-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes about-surname-reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
@@ -1007,15 +1010,15 @@ nav.fixed button:focus-visible { outline-color: var(--neon-cyan); }
 #skills .skill-ledger-row::before { content: ""; position: absolute; left: -10px; top: .95rem; width: 2px; height: 1rem; background: var(--neon-cyan); transform: scaleY(0); transform-origin: top; transition: transform 180ms ease; }
 #skills .skill-ledger-row::after { content: ""; position: absolute; bottom: -1px; left: 0; right: 0; height: 1px; background: rgba(241,233,223,.35); transform: scaleX(0); transform-origin: left; pointer-events: none; }
 #skills.is-entered .skill-ledger-row::after { animation: chapter-rule 220ms ease-out both; }
-#skills.is-entered .skill-ledger-row:nth-child(1)::after,
-#skills.is-entered .skill-ledger-row:nth-child(3)::after { animation-delay: 420ms; }
-#skills.is-entered .skill-ledger-row:nth-child(2)::after,
-#skills.is-entered .skill-ledger-row:nth-child(4)::after { animation-delay: 475ms; }
+#skills.is-entered .skill-ledger-row:nth-child(1)::after { animation-delay: 320ms; }
+#skills.is-entered .skill-ledger-row:nth-child(2)::after { animation-delay: 380ms; }
+#skills.is-entered .skill-ledger-row:nth-child(3)::after { animation-delay: 440ms; }
+#skills.is-entered .skill-ledger-row:nth-child(4)::after { animation-delay: 500ms; }
 #skills.is-entered .skill-ledger-row h3::before { animation: skill-number 250ms ease-out both; }
-#skills.is-entered .skill-ledger-row:nth-child(1) h3::before,
-#skills.is-entered .skill-ledger-row:nth-child(3) h3::before { animation-delay: 420ms; }
-#skills.is-entered .skill-ledger-row:nth-child(2) h3::before,
-#skills.is-entered .skill-ledger-row:nth-child(4) h3::before { animation-delay: 475ms; }
+#skills.is-entered .skill-ledger-row:nth-child(1) h3::before { animation-delay: 320ms; }
+#skills.is-entered .skill-ledger-row:nth-child(2) h3::before { animation-delay: 380ms; }
+#skills.is-entered .skill-ledger-row:nth-child(3) h3::before { animation-delay: 440ms; }
+#skills.is-entered .skill-ledger-row:nth-child(4) h3::before { animation-delay: 500ms; }
 @keyframes skill-number { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
 #skills .skill-ledger-row h3::before { transition: transform 180ms ease; }
 @media (hover: hover) { #skills .skill-ledger-row:hover::before { transform: scaleY(1); } #skills .skill-ledger-row:hover h3::before { transform: translateX(4px); } }
@@ -1148,7 +1151,7 @@ nav.fixed button:focus-visible { outline-color: var(--neon-cyan); }
 #skills .skill-ledger-row[data-touch-active="true"] h3::before { transform: translateX(4px); }
 
 /* Project titles and links remain fixed while the image shifts inside its crop. */
-#projects .project-card-image { transition: transform 280ms cubic-bezier(.2,.7,.2,1); }
+#projects .project-card-image { transition: transform 180ms cubic-bezier(.2,.7,.2,1); }
 @media (hover: hover) {
   #projects .project-card:hover .project-card-image { transform: translateX(2%) scale(1.02); }
   #projects .project-spotlight:nth-child(3) .project-card:hover .project-card-image { transform: translateX(-2%) scale(1.02); }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import { useEntranceOnce } from "./useEntranceOnce";
 
@@ -34,6 +34,7 @@ const galleryItems: GalleryItem[] = [
 ];
 
 export default function GlassGallery() {
+  const reduceMotion = useReducedMotion();
   const [selectedItem, setSelectedItem] = useState<GalleryItem | null>(null);
   const [activeTouchFrame, setActiveTouchFrame] = useState<string | null>(null);
   const sectionRef = useEntranceOnce();
@@ -127,10 +128,10 @@ export default function GlassGallery() {
       <AnimatePresence>
         {selectedItem && (
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={reduceMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
+            exit={reduceMotion ? undefined : { opacity: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.18 }}
             className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-8"
             onClick={() => setSelectedItem(null)}
           >
@@ -139,10 +140,10 @@ export default function GlassGallery() {
 
             {/* Content */}
             <motion.div
-              initial={{ scale: 0.85, opacity: 0, y: 30 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.85, opacity: 0, y: 30 }}
-              transition={{ type: "spring", stiffness: 300, damping: 28 }}
+              initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduceMotion ? undefined : { opacity: 0, y: 8 }}
+              transition={{ duration: reduceMotion ? 0 : 0.18, ease: "easeOut" }}
               className="relative max-w-5xl w-full glass rounded-2xl overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >

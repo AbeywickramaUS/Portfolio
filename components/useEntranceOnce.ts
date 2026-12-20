@@ -3,8 +3,8 @@
 import { useEffect, useRef } from "react";
 
 /** Adds a one-shot animation class; content stays visible without JavaScript. */
-export function useEntranceOnce() {
-  const ref = useRef<HTMLElement>(null);
+export function useEntranceOnce<T extends HTMLElement = HTMLElement>() {
+  const ref = useRef<T>(null);
 
   useEffect(() => {
     const section = ref.current;

@@ -1,116 +1,171 @@
 "use client";
 
 import { useState } from "react";
-import NeumorphicChip from "./NeumorphicChip";
 import { useEntranceOnce } from "./useEntranceOnce";
 
-const skillCategories = [
+const categories = [
   {
-    title: "Languages",
-    icon: "⚡",
-    skills: ["C", "C++", "Python", "Java", "HTML", "CSS", "PHP", "SQL", "TypeScript", "Dart"],
-  },
-  {
-    title: "Frameworks & Runtimes",
-    icon: "🔧",
-    skills: ["React JS", "React Native", "Node.js", "Flutter", "Express", "MERN"],
-  },
-  {
-    title: "Databases",
-    icon: "🗄️",
-    skills: ["MongoDB", "MySQL", "SQL"],
-  },
-  {
-    title: "UI/UX Design Intelligence",
-    icon: "🎨",
-    skills: [
-      "Glassmorphism",
-      "Neumorphism",
-      "Minimalism",
-      "Bento Grid",
-      "Dark Mode Systems",
-      "WCAG Accessibility",
-      "Mobile-First Layout",
-      "Semantic Color Systems",
-      "Purposeful Animation",
-      "Forms & Feedback",
+    id: "frontend", label: "Frontend",
+    groups: [
+      { label: "Web & languages", skills: ["React", "React JS", "JavaScript", "TypeScript", "HTML", "CSS"] },
+      { label: "UI/UX design", skills: [
+        "Glassmorphism", "Neumorphism", "Minimalism", "Bento Grid", "Dark Mode Systems",
+        "WCAG Accessibility", "Mobile-First Layout", "Semantic Color Systems",
+        "Purposeful Animation", "Forms & Feedback",
+      ] },
     ],
   },
+  {
+    id: "backend", label: "Backend",
+    groups: [
+      { label: "Frameworks & APIs", skills: ["Node.js", "Express", "REST APIs", "MERN"] },
+      { label: "Languages", skills: ["C", "C++", "Java", "PHP"] },
+    ],
+  },
+  {
+    id: "mobile", label: "Mobile",
+    groups: [{ label: "Apps & language", skills: ["React Native", "Expo", "Flutter", "Dart"] }],
+  },
+  {
+    id: "data", label: "Data",
+    groups: [{ label: "Databases & languages", skills: ["MySQL", "Supabase", "MongoDB", "SQL", "Python"] }],
+  },
+] as const;
+
+type CategoryId = (typeof categories)[number]["id"];
+
+const developmentTools = [
+  { name: "Google Antigravity IDE", role: "IDE", primary: true },
+  { name: "VS Code", role: "Editor", primary: false },
+  { name: "Git & GitHub", role: "Version control", primary: false },
+  { name: "Postman", role: "API workflow", primary: false },
+  { name: "Figma", role: "Design", primary: false },
 ];
 
-const tools = [
-  { name: "Google Antigravity IDE", primary: true },
-  { name: "VS Code", primary: false },
-  { name: "Git & GitHub", primary: false },
-  { name: "Postman", primary: false },
-  { name: "Figma", primary: false },
-];
+function SkillScene({ category }: { category: CategoryId }) {
+  return (
+    <div key={category} className={`skills-forge-visual skills-forge-visual-${category}`} aria-hidden="true">
+      {category === "frontend" && (
+        <div className="skills-browser-stack">
+          <div className="skills-browser-panel skills-browser-back"><span /><span /><span /></div>
+          <div className="skills-browser-panel skills-browser-middle"><span /><span /><span /></div>
+          <div className="skills-browser-panel skills-browser-front">
+            <div className="skills-browser-toolbar"><i /><i /><i /></div>
+            <span className="skills-browser-line skills-browser-line-wide" />
+            <span className="skills-browser-line" />
+            <span className="skills-browser-line skills-browser-line-short" />
+          </div>
+        </div>
+      )}
+      {category === "backend" && (
+        <div className="skills-backend-network">
+          <span className="skills-backend-line" />
+          <span className="skills-backend-packet" />
+          <span className="skills-backend-node skills-backend-node-one" />
+          <span className="skills-backend-node skills-backend-node-two" />
+          <span className="skills-backend-node skills-backend-node-three" />
+        </div>
+      )}
+      {category === "mobile" && (
+        <div className="skills-phone">
+          <div className="skills-phone-screen">
+            <span className="skills-phone-camera" />
+            <span className="skills-phone-title" />
+            <span className="skills-phone-card" />
+            <span className="skills-phone-row" />
+            <span className="skills-phone-row skills-phone-row-short" />
+          </div>
+        </div>
+      )}
+      {category === "data" && (
+        <div className="skills-data-scene">
+          <span className="skills-data-axis" />
+          <span className="skills-data-column skills-data-column-one" />
+          <span className="skills-data-column skills-data-column-two" />
+          <span className="skills-data-column skills-data-column-three" />
+          <span className="skills-data-column skills-data-column-four" />
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function SkillsGrid() {
   const sectionRef = useEntranceOnce();
-  const [activeTouchCategory, setActiveTouchCategory] = useState<string | null>(null);
+  const [active, setActive] = useState<CategoryId | null>(null);
+
   return (
     <section ref={sectionRef} id="skills" className="section-padding relative z-10">
-      <div className="max-w-6xl mx-auto skills-editorial-layout">
-        <div>
+      <div className="skills-forge-layout mx-auto max-w-6xl">
+        <div className="skills-forge-heading">
           <p className="editorial-eyebrow">01 <span>/</span> CAPABILITIES</p>
-          <h2 className="text-3xl sm:text-4xl font-bold font-[family-name:var(--font-display)] mb-2">
-            <span>Technical</span> <span className="gradient-text">Skills</span>
-          </h2>
+          <h2 className="font-[family-name:var(--font-display)]"><span>Technical</span> <span>Skills</span></h2>
           <p className="skills-editorial-intro">A practical toolkit for designing, building, and refining software.</p>
-          <div className="w-16 h-1 bg-gradient-to-r from-neon-cyan to-neon-violet rounded-full mb-10" />
+          <p className="skills-forge-instruction">Choose a panel to explore the craft behind each discipline.</p>
         </div>
 
-        {/* Skill Categories */}
-        <div className="skills-ledger grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
-          {skillCategories.map((category) => (
-            <div
-              key={category.title}
-              className="glass rounded-2xl p-6 skill-ledger-row"
-              tabIndex={0}
-              aria-label={`${category.title}: ${category.skills.join(", ")}`}
-              data-touch-active={activeTouchCategory === category.title}
-              onPointerUp={(event) => {
-                if (event.pointerType === "touch") {
-                  setActiveTouchCategory((current) => current === category.title ? null : category.title);
-                }
-              }}
-            >
-              <h3 className="text-lg font-semibold font-[family-name:var(--font-display)] text-text-primary mb-4 flex items-center gap-2">
-                {category.title}
-              </h3>
-              <div className="flex flex-wrap gap-3">
-                {category.skills.map((skill) => (
-                  <div key={skill}>
-                    <NeumorphicChip>{skill}</NeumorphicChip>
-                  </div>
-                ))}
+        <div className="skills-forge-content">
+          <div className="skills-forge-stage">
+            {active === null ? (
+              <div className="skills-forge-intro">
+                <span className="skills-forge-monogram" aria-hidden="true">U</span>
+                <div className="skills-forge-panels">
+                  {categories.map((category) => (
+                    <button
+                      key={category.id}
+                      type="button"
+                      className={`skills-forge-panel skills-forge-panel-${category.id}`}
+                      onClick={() => setActive(category.id)}
+                      aria-label={`Explore ${category.label} skills`}
+                    >
+                      {category.label}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ) : (
+              <SkillScene category={active} />
+            )}
+          </div>
 
-        {/* Tools & IDEs */}
-        <div className="skills-toolbox glass rounded-2xl p-6">
-          <h3 className="text-lg font-semibold font-[family-name:var(--font-display)] text-text-primary mb-4 flex items-center gap-2">
-            Tools & Development Environments
-          </h3>
-          <div className="flex flex-wrap gap-3">
-            {tools.map((tool) => (
-              <div key={tool.name}>
-                <NeumorphicChip glowCyan={tool.primary}>
-                  {tool.primary && (
-                    <span className="mr-2 text-base">✦</span>
-                  )}
-                  {tool.name}
-                  {tool.primary && (
-                    <span className="ml-2 text-[10px] uppercase tracking-wider opacity-70">
-                      Primary
+          <div className="skills-forge-index" aria-label="Technical skill categories">
+            {categories.map((category, index) => (
+              <button
+                key={category.id}
+                type="button"
+                className="skills-forge-index-item"
+                data-active={active === category.id}
+                aria-pressed={active === category.id}
+                onClick={() => setActive(category.id)}
+              >
+                <span className="skills-forge-index-number">0{index + 1}</span>
+                <span className="skills-forge-index-copy">
+                  <strong>{category.label}</strong>
+                  {category.groups.map((group) => (
+                    <span className="skills-forge-index-group" key={group.label}>
+                      <small>{group.label}</small>
+                      <span>{group.skills.join(" · ")}</span>
                     </span>
-                  )}
-                </NeumorphicChip>
-              </div>
+                  ))}
+                </span>
+                <span className="skills-forge-index-arrow" aria-hidden="true">↗</span>
+              </button>
             ))}
+          </div>
+          <div className="skills-forge-tools">
+            <div className="skills-tools-heading">
+              <span>WORKFLOW <i>/</i> 05 TOOLS</span>
+              <strong>Tools &amp; Development Environments</strong>
+            </div>
+            <ol className="skills-tools-flow">
+              {developmentTools.map((tool, index) => (
+                <li className="skills-tool-step" key={tool.name}>
+                  <span className="skills-tool-step-number">0{index + 1} / {tool.role}</span>
+                  <strong>{tool.name}</strong>
+                  {tool.primary && <span className="skills-tool-step-primary">Primary</span>}
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
       </div>

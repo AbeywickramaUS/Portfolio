@@ -1,0 +1,101 @@
+/* The same brushed U motif resolves into a compact timeline in one second. */
+#experience .experience-content { display: grid; grid-template-columns: minmax(0, .43fr) minmax(0, .57fr); gap: 1rem; align-items: start; }
+#experience .experience-milestone-scene {
+  position: relative;
+  min-height: 240px;
+  overflow: hidden;
+  background: linear-gradient(145deg, #121820, #0b1018 75%);
+  border: 1px solid rgba(241, 233, 223, .13);
+  perspective: 450px;
+  pointer-events: none;
+}
+#experience .experience-scene-motion { position: absolute; inset: 0; transform-style: preserve-3d; }
+#experience .experience-scene-u {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  opacity: 0;
+  transform: translate(-50%,-50%);
+  font: 700 9rem/1 Georgia, serif;
+  letter-spacing: -.08em;
+  background: repeating-linear-gradient(95deg,#e2e4e0 0 2px,#939d9f 3px 5px,#c5cbcb 6px 8px);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(8px 10px 4px rgba(0,0,0,.3));
+}
+#experience .experience-scene-baseline {
+  position: absolute;
+  bottom: 24%;
+  left: 7%;
+  width: 86%;
+  height: 1px;
+  background: rgba(221, 226, 221, .58);
+  transform-origin: left;
+}
+#experience .experience-scene-block {
+  position: absolute;
+  bottom: 24%;
+  width: 21%;
+  height: 76px;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 1px, transparent 1px 4px), linear-gradient(115deg, #828c90 0%, #49555a 46%, #303a40 100%);
+  border: 1px solid rgba(226, 231, 228, .25);
+  box-shadow: 8px 12px 15px rgba(0, 0, 0, .25), inset 1px 0 rgba(255,255,255,.22);
+  transform: rotateY(-12deg) rotateX(5deg);
+  transform-origin: bottom;
+}
+#experience .experience-scene-block::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  top: -8px;
+  height: 8px;
+  background: linear-gradient(90deg, #aeb7b6, #737e80);
+  clip-path: polygon(13% 0, 100% 0, 100% 100%, 0 100%);
+}
+#experience .experience-scene-block::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  bottom: 0;
+  width: 8px;
+  background: linear-gradient(#657075, #29333a);
+  clip-path: polygon(0 8px, 100% 0, 100% 100%, 0 100%);
+}
+#experience .experience-scene-block-one { left: 7%; }
+#experience .experience-scene-block-two { left: 37%; }
+#experience .experience-scene-block-three { left: 67%; }
+#experience .experience-scene-connector {
+  position: absolute;
+  bottom: calc(24% + 76px);
+  left: 7%;
+  width: 81%;
+  height: 2px;
+  background: #b9c982;
+  transform-origin: left;
+}
+#experience .experience-scene-motion.is-playing .experience-scene-u { animation: experience-u-resolve 450ms ease-out both; }
+#experience .experience-scene-motion.is-playing .experience-scene-baseline { animation: milestone-baseline 280ms ease-out 180ms both; }
+#experience .experience-scene-motion.is-playing .experience-scene-block-one { animation: milestone-one 360ms ease-out 280ms both; }
+#experience .experience-scene-motion.is-playing .experience-scene-block-two { animation: milestone-one 360ms ease-out 400ms both; }
+#experience .experience-scene-motion.is-playing .experience-scene-block-three { animation: milestone-one 360ms ease-out 520ms both; }
+#experience .experience-scene-motion.is-playing .experience-scene-connector { animation: milestone-connector 280ms ease-out 690ms both; }
+@keyframes experience-u-resolve { 0%, 20% { opacity: 1; transform: translate(-50%,-50%) scale(1); } 100% { opacity: 0; transform: translate(-50%,-50%) scale(.45,.18); } }
+@keyframes milestone-baseline { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes milestone-one { from { opacity: 0; transform: translateY(18px) scaleY(.55) rotateY(-12deg) rotateX(5deg); } to { opacity: 1; transform: translateY(0) scaleY(1) rotateY(-12deg) rotateX(5deg); } }
+@keyframes milestone-connector { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+#experience .experience-stage-labels { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .55rem; margin: .9rem 0 0; padding: 0; list-style: none; }
+#experience .experience-stage-labels li { border-top: 1px solid rgba(241,233,223,.28); padding-top: .45rem; color: #aeb6bd; font-size: .69rem; line-height: 1.35; }
+#experience .experience-stage-labels span { display: block; margin-bottom: .2rem; color: #b9c982; font-size: .62rem; font-weight: 800; letter-spacing: .1em; }
+@media (max-width: 1023px) {
+  #experience .experience-content { grid-template-columns: 1fr; gap: 1.5rem; }
+  #experience .experience-milestone-scene { min-height: 180px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #experience .experience-scene-motion.is-playing .experience-scene-u { display: none; }
+  #experience .experience-scene-motion.is-playing .experience-scene-baseline,
+  #experience .experience-scene-motion.is-playing .experience-scene-block,
+  #experience .experience-scene-motion.is-playing .experience-scene-connector { animation: none !important; }
+}

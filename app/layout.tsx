@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import ThemeProvider from "@/components/ThemeProvider";
 import "./globals.css";
+import "./experience-scene.css";
+import "./skills-scene.css";
+import "./work-scene.css";
 
 const inter = Inter({
   variable: "--font-inter",

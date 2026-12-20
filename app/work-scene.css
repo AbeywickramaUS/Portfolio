@@ -1,0 +1,120 @@
+#projects .work-forge {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, .65fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: center;
+  margin: 0 0 2.5rem;
+  padding: 0 0 2rem;
+  border-bottom: 1px solid rgba(241,233,223,.3);
+}
+#projects .work-forge-stage {
+  position: relative;
+  height: 340px;
+  overflow: hidden;
+  isolation: isolate;
+  perspective: 900px;
+  transform-style: preserve-3d;
+  background: linear-gradient(145deg,#171d25,#0a1019 78%);
+  border: 1px solid rgba(241,233,223,.22);
+}
+#projects .work-forge-stage::before {
+  content: "";
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  bottom: 24px;
+  height: 1px;
+  background: rgba(241,233,223,.18);
+}
+#projects .work-forge-u {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 5;
+  opacity: 0;
+  transform: translate(-50%,-50%);
+  font: 700 10rem/1 Georgia, serif;
+  letter-spacing: -.08em;
+  background: repeating-linear-gradient(95deg,#e2e4e0 0 2px,#939d9f 3px 5px,#c5cbcb 6px 8px);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(8px 10px 4px rgba(0,0,0,.3));
+  pointer-events: none;
+}
+#projects .work-forge-stage.is-playing .work-forge-u { animation: work-u-resolve 450ms ease-out both; }
+@keyframes work-u-resolve { 0%, 16% { opacity: 1; transform: translate(-50%,-50%) scale(1); } 100% { opacity: 0; transform: translate(-50%,-50%) scale(.35); } }
+#projects .work-forge-frame {
+  position: absolute;
+  top: 16%;
+  width: 34%;
+  height: 65%;
+  padding: 4px;
+  border: 1px solid #b9c3c0;
+  background: repeating-linear-gradient(95deg,rgba(255,255,255,.06) 0 1px,transparent 1px 4px),linear-gradient(120deg,#d3d9d6,#727f84 60%,#48565e);
+  box-shadow: 8px 12px 0 #263139, 14px 18px 20px rgba(0,0,0,.35);
+  cursor: pointer;
+  transform: translateZ(-30px) rotateY(var(--rest-tilt)) scale(.94);
+  transition: transform 420ms cubic-bezier(.22,.7,.2,1), border-color 180ms ease, box-shadow 180ms ease;
+}
+#projects .work-forge-frame-0 { left: 5%; --rest-tilt: 12deg; --focus-tilt: 5deg; --deploy-x: 100%; }
+#projects .work-forge-frame-1 { left: 33%; top: 11%; --rest-tilt: 0deg; --focus-tilt: 0deg; --deploy-x: 0%; }
+#projects .work-forge-frame-2 { left: 61%; --rest-tilt: -12deg; --focus-tilt: -5deg; --deploy-x: -100%; }
+#projects .work-forge-stage[data-count="2"] .work-forge-frame-0 { left: 17%; }
+#projects .work-forge-stage[data-count="2"] .work-forge-frame-1 { left: 50%; }
+#projects .work-forge-frame[data-active="true"] {
+  z-index: 3;
+  border-color: #b9c982;
+  box-shadow: 8px 12px 0 #263139, 16px 21px 23px rgba(0,0,0,.4);
+  transform: translateY(-6px) translateZ(70px) rotateY(var(--focus-tilt)) scale(1.02);
+}
+#projects .work-forge-stage.is-playing .work-forge-frame { animation: work-frame-deploy 680ms ease-out both; }
+#projects .work-forge-stage.is-playing .work-forge-frame-0 { animation-delay: 150ms; }
+#projects .work-forge-stage.is-playing .work-forge-frame-1 { animation-delay: 205ms; }
+#projects .work-forge-stage.is-playing .work-forge-frame-2 { animation-delay: 260ms; }
+@keyframes work-frame-deploy {
+  from { opacity: 0; scale: .42; translate: var(--deploy-x) 0; }
+  to { opacity: 1; scale: 1; translate: 0 0; }
+}
+#projects .work-forge-frame:focus-visible { outline: 2px solid #b9c982; outline-offset: 5px; }
+#projects .work-forge-frame-inner { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; background: #0c1520; }
+#projects .work-forge-frame-inner img { object-fit: contain; }
+#projects .work-forge-details { min-width: 0; }
+#projects .work-forge-kicker { margin: 0 0 .55rem; color: #b9c982; font-size: .63rem; font-weight: 800; letter-spacing: .16em; }
+#projects .work-forge-kicker span { margin-left: .5rem; color: #aeb6bd; }
+#projects .work-forge-details h3 { margin: 0 0 .6rem; color: #eee8dd; font: 500 clamp(2rem,3.5vw,3.3rem)/1.05 Georgia,'Times New Roman',serif; letter-spacing: -.04em; }
+#projects .work-forge-details > p:not(.work-forge-kicker) { margin: 0 0 1rem; color: #b9c3c8; font-size: .9rem; line-height: 1.55; }
+#projects .work-forge-details ul { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1.2rem; padding: 0; list-style: none; }
+#projects .work-forge-details li { padding: .25rem .5rem; color: #d5d9d7; border: 1px solid rgba(241,233,223,.25); font-size: .67rem; }
+#projects .work-forge-links { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; }
+#projects .work-forge-links a { color: #eee8dd; border-bottom: 1px solid #b9c982; padding-bottom: .2rem; font-size: .78rem; font-weight: 700; }
+#projects .work-forge-links a span { display: inline-block; color: #b9c982; transition: transform 180ms ease; }
+@media (hover: hover) { #projects .work-forge-links a:hover span { transform: translate(2px,-2px); } }
+#projects .work-forge-links a:focus-visible { outline: 2px solid #b9c982; outline-offset: 4px; }
+#projects .work-forge-links a:focus-visible span { transform: translate(2px,-2px); }
+#projects .work-forge-pagination { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: -.75rem; color: #d5d9d7; }
+#projects .work-forge-pagination button { min-height: 44px; padding: .35rem .5rem; font-size: .76rem; font-weight: 700; transition: color 180ms ease; }
+#projects .work-forge-pagination button:hover, #projects .work-forge-pagination button[aria-current="page"] { color: #b9c982; }
+#projects .work-forge-pagination button:disabled { color: #627079; cursor: default; }
+#projects .work-forge-pagination button:focus-visible { outline: 2px solid #b9c982; outline-offset: 3px; }
+#projects .work-forge-pages { display: flex; align-items: center; gap: .5rem; }
+#projects .work-forge-pages button { min-width: 2.5rem; border-bottom: 1px solid rgba(241,233,223,.22); }
+#projects .work-forge-pages button[aria-current="page"] { border-color: #b9c982; }
+@media (max-width: 900px) {
+  #projects .work-forge { grid-template-columns: 1fr; gap: 1.25rem; }
+  #projects .work-forge-stage { height: clamp(230px,50vw,340px); }
+  #projects .work-forge-details { padding: 0 .2rem; }
+}
+@media (max-width: 480px) {
+  #projects .work-forge-frame { width: 40%; height: 62%; }
+  #projects .work-forge-frame-0 { left: 2%; }
+  #projects .work-forge-frame-1 { left: 30%; }
+  #projects .work-forge-frame-2 { left: 58%; }
+  #projects .work-forge-stage[data-count="2"] .work-forge-frame-0 { left: 14%; }
+  #projects .work-forge-stage[data-count="2"] .work-forge-frame-1 { left: 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #projects .work-forge-stage.is-playing .work-forge-u { display: none; }
+  #projects .work-forge-stage.is-playing .work-forge-frame { animation: none !important; }
+  #projects .work-forge-frame, #projects .work-forge-links a span, #projects .work-forge-pagination button { transition: none !important; }
+}
