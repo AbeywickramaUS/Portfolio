@@ -72,7 +72,7 @@ export default function MessageForm() {
   return (
     <form className="note" onSubmit={submit}>
       {thread.length > 0 && (
-        <ol className="thread" aria-label="Your conversation with Umesha" aria-live="polite">
+        <ol className="thread" data-lenis-prevent aria-label="Your conversation with Umesha" aria-live="polite">
           {thread.map((message) => (
             <li key={message.id} className={`from-${message.sender}`}>
               <strong>{message.sender === "umesha" ? "Umesha" : "You"}</strong> {message.body}
@@ -81,7 +81,7 @@ export default function MessageForm() {
         </ol>
       )}
       <label htmlFor="message">Your message</label>
-      <textarea id="message" rows={5} placeholder="Hi Umesha," maxLength={500} value={draft} onChange={(event) => setDraft(event.target.value)} aria-describedby="message-status" />
+      <textarea id="message" data-lenis-prevent rows={5} placeholder="Hi Umesha," maxLength={500} value={draft} onChange={(event) => setDraft(event.target.value)} aria-describedby="message-status" />
       <div className="note-foot">
         <button type="submit" className="button" disabled={sending}>{sending ? "Sending" : live ? "Send message" : "Write in Gmail"}</button>
         <p id="message-status" role="status">{status || (live ? "I reply by email and it shows up here." : "Opens a draft addressed to me.")}</p>

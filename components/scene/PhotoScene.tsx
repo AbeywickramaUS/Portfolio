@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { SceneControls, SceneMode } from "./createScene";
 import { useMotion } from "./motion";
+import { whenQuiet } from "./steady-idle";
 
 const sizes = "(max-aspect-ratio: 4/3) 133vh, 100vw";
 
@@ -30,9 +31,12 @@ export default function PhotoScene({ mode, alt, children }: { mode: SceneMode; a
     const element = frame.current!;
     const approach = new IntersectionObserver(([entry]) => entry.isIntersecting && setNear(true), { rootMargin: "80% 0px" });
     const watch = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    // The night scene is built ahead of time, so arriving there never causes a pause.
+    const cancelQuiet = whenQuiet(6500, () => setNear(true));
     approach.observe(element);
     watch.observe(element);
     return () => {
+      cancelQuiet();
       approach.disconnect();
       watch.disconnect();
     };

@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
+import { breathe, createResolution, loadPhoto } from "./steady";
 import nameGlyphs from "./name-glyphs.json";
 import talkGlyphs from "./talk-glyphs.json";
 
@@ -175,7 +176,7 @@ function lights(count: number, wander: number, color: string, place: (random: ()
 type Letter = { pivot: THREE.Group; x: number; spin: number; turn: number; lift: number };
 
 /** Builds the letters in ems: x from the start of the word, y from the baseline. */
-function buildLetters(glyphs: typeof nameGlyphs, material: THREE.Material) {
+async function buildLetters(glyphs: typeof nameGlyphs, material: THREE.Material) {
   const loader = new SVGLoader();
   const em = glyphs.unitsPerEm;
   const tracking = -0.045 * em;
@@ -187,9 +188,10 @@ function buildLetters(glyphs: typeof nameGlyphs, material: THREE.Material) {
       x += glyph.advance + tracking;
       continue;
     }
+    await breathe();
     const { paths } = loader.parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${glyph.path}"/></svg>`);
     const shapes = paths.flatMap((path) => path.toShapes());
-    const geometry = new THREE.ExtrudeGeometry(shapes, { depth: 150, curveSegments: 10, bevelEnabled: true, bevelThickness: 12, bevelSize: 9, bevelOffset: -9, bevelSegments: 4 });
+    const geometry = new THREE.ExtrudeGeometry(shapes, { depth: 150, curveSegments: 8, bevelEnabled: true, bevelThickness: 12, bevelSize: 9, bevelOffset: -9, bevelSegments: 4 });
     geometry.translate(-glyph.advance / 2, -260, -162);
     const pivot = new THREE.Group();
     const centre = x + glyph.advance / 2;
@@ -213,23 +215,20 @@ const smooth = (a: number, b: number, v: number) => {
 
 export async function createScene({ mode, canvas, frame, stage, sky, front, name, onReady }: Options): Promise<SceneControls> {
   const night = mode === "night";
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "low-power" });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   const deep = new THREE.Color("#1c2145");
   renderer.setClearColor(night ? deep : new THREE.Color("#dfe5ef"));
 
-  const loader = new THREE.TextureLoader();
   let textures: THREE.Texture[];
   try {
-    textures = await Promise.all([loader.loadAsync(sky), loader.loadAsync(front)]);
+    textures = await Promise.all([loadPhoto(sky), loadPhoto(front)]);
   } catch (error) {
     renderer.dispose();
     throw error;
   }
   for (const texture of textures) {
-    // The photo shaders write the stored values straight out, so the colours match the images exactly.
-    texture.colorSpace = THREE.NoColorSpace;
-    texture.generateMipmaps = false;
-    texture.minFilter = THREE.LinearFilter;
+    renderer.initTexture(texture);
+    await breathe();
   }
 
   const scene = new THREE.Scene();
@@ -246,10 +245,10 @@ export async function createScene({ mode, canvas, frame, stage, sky, front, name
   scene.add(skyMesh, frontMesh);
 
   const glyphs = night ? talkGlyphs : nameGlyphs;
-  let word: ReturnType<typeof buildLetters> | null = null;
+  let word: Awaited<ReturnType<typeof buildLetters>> | null = null;
   const letterMaterial = new THREE.MeshStandardMaterial({ color: "#ff5f38", roughness: 0.42, metalness: 0.05, emissive: "#ff4a22", emissiveIntensity: 0, transparent: night });
   if (name) {
-    word = buildLetters(glyphs, letterMaterial);
+    word = await buildLetters(glyphs, letterMaterial);
     word.group.renderOrder = 2;
     scene.add(word.group);
     // Warm light from the break in the clouds on the left, cool light from the open sky.
@@ -306,6 +305,8 @@ export async function createScene({ mode, canvas, frame, stage, sky, front, name
     scene.add(stars, fireflies);
   }
 
+  await breathe();
+  const resolution = createResolution();
   let width = 1;
   let height = 1;
   let photo = { x: 0, y: 0, w: 1, h: 1 };
@@ -315,7 +316,7 @@ export async function createScene({ mode, canvas, frame, stage, sky, front, name
   function layout() {
     width = frame.clientWidth;
     height = frame.clientHeight;
-    const ratio = Math.min(window.devicePixelRatio, 1.75);
+    const ratio = resolution.ratio;
     renderer.setPixelRatio(ratio);
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
@@ -386,6 +387,7 @@ export async function createScene({ mode, canvas, frame, stage, sky, front, name
   function draw(now: number) {
     const delta = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
     last = now;
+    if (running && resolution.tick(delta)) layout();
     started += delta;
     time.value += delta;
     const box = frame.getBoundingClientRect();
@@ -451,6 +453,8 @@ export async function createScene({ mode, canvas, frame, stage, sky, front, name
   }
 
   layout();
+  // Shaders compile in the background instead of freezing the first frame.
+  await renderer.compileAsync(scene, camera);
   draw(performance.now());
   onReady();
 

@@ -50,7 +50,7 @@ export default function Plates({ groups }: { groups: Group[] }) {
       element.dataset.loose = "";
       setLoose(true);
       const height = element.clientHeight;
-      const engine = Engine.create({ enableSleeping: true, positionIterations: 10 });
+      const engine = Engine.create({ enableSleeping: true, positionIterations: 7 });
       const wall = { isStatic: true, friction: 0.6 };
       Composite.add(engine.world, [
         Bodies.rectangle(width / 2, height + 100, width * 3, 200, wall),
@@ -64,17 +64,21 @@ export default function Plates({ groups }: { groups: Group[] }) {
       });
       Composite.add(engine.world, bodies);
 
+      // Phones take one larger step per frame.
+      const step = window.matchMedia("(pointer: coarse)").matches ? 16.667 : 8.333;
+      const most = Math.round(33.4 / step);
       let frame = 0;
       let last = 0;
       let held: Constraint | null = null;
       function tick(now: number) {
         frame = requestAnimationFrame(tick);
         // Fixed steps keep the pile stable whatever the screen's refresh rate.
-        const steps = Math.min(3, Math.floor((now - last) / 8.333));
+        const steps = Math.min(most, Math.floor((now - last + 0.5) / step));
         if (steps < 1) return;
-        last = steps === 3 ? now : last + steps * 8.333;
-        for (let step = 0; step < steps; step++) Engine.update(engine, 8.333);
+        last = steps === most ? now : last + steps * step;
+        for (let count = 0; count < steps; count++) Engine.update(engine, step);
         bodies.forEach((body, index) => {
+          if (body.isSleeping && plates[index].style.transform) return;
           const [w, h] = sizes[index];
           plates[index].style.transform = `translate(${body.position.x - w / 2}px, ${body.position.y - h / 2}px) rotate(${body.angle}rad)`;
         });

@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { breathe, createResolution } from "./steady";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 /*
@@ -155,8 +156,8 @@ function signTexture(text: string, family: string) {
   return texture;
 }
 
-export function createDrive({ canvas, track, signs, onStop, onReady }: Options): DriveControls {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "low-power" });
+export async function createDrive({ canvas, track, signs, onStop, onReady }: Options): Promise<DriveControls> {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 1400);
   const fog = new THREE.Fog("#ffffff", 40, 330);
@@ -214,6 +215,7 @@ export function createDrive({ canvas, track, signs, onStop, onReady }: Options):
   ribbon(-74, -30, (i, edge) => (edge ? 0.8 + Math.sin(i * 0.2) * 0.4 : ridge[i]), lambert("#37654f"));
   ribbon(-210, -74, (i, edge) => (edge ? ridge[i] : farRidge[i]), lambert("#5b7288"));
 
+  await breathe();
   const sky = new THREE.Mesh(
     new THREE.SphereGeometry(1200, 32, 20),
     new THREE.ShaderMaterial({
@@ -305,6 +307,7 @@ export function createDrive({ canvas, track, signs, onStop, onReady }: Options):
   sea.position.set(705, -0.35, -300);
   scene.add(sea);
 
+  await breathe();
   const palmMaterial = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   palmMaterial.onBeforeCompile = (shader) => {
     shader.uniforms.time = time;
@@ -334,6 +337,7 @@ export function createDrive({ canvas, track, signs, onStop, onReady }: Options):
   palms.frustumCulled = false;
   scene.add(palms);
 
+  await breathe();
   const textures: THREE.Texture[] = [];
   const family = getComputedStyle(track).fontFamily;
   const steel = lambert("#8d93b5");
@@ -360,6 +364,7 @@ export function createDrive({ canvas, track, signs, onStop, onReady }: Options):
     scene.add(gantry);
   });
 
+  await breathe();
   const { car, lamp } = buildCar();
   scene.add(car);
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 4.9).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
@@ -386,6 +391,7 @@ export function createDrive({ canvas, track, signs, onStop, onReady }: Options):
     return 42 + travel(progress) * LENGTH;
   }
 
+  const resolution = createResolution();
   let progress = 0;
   let stop = -1;
   let speed = 0;
@@ -405,6 +411,7 @@ export function createDrive({ canvas, track, signs, onStop, onReady }: Options):
   function draw(now: number) {
     const delta = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
     last = now;
+    if (running && resolution.tick(delta)) layout();
     time.value += delta;
     const before = progress;
     progress += (target() - progress) * (1 - Math.exp(-delta * 5));
@@ -428,7 +435,7 @@ export function createDrive({ canvas, track, signs, onStop, onReady }: Options):
     eye.copy(car.position).addScaledVector(tangent, -(narrow ? 9.4 : 7.4) + swing * 1.5).addScaledVector(side, 1.1 - swing * (narrow ? 2 : 3.4) + orbit);
     eye.y = 2.25 + swing * 0.9 + (narrow ? 0.7 : 0);
     look.copy(car.position).addScaledVector(tangent, 11).addScaledVector(side, narrow ? 0.9 : -2.6);
-    look.y = narrow ? -0.9 : 2.1;
+    look.y = narrow ? -1.3 : 2.1;
     camera.position.copy(eye);
     camera.lookAt(look);
     sky.position.copy(eye);
@@ -460,7 +467,7 @@ export function createDrive({ canvas, track, signs, onStop, onReady }: Options):
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (!width || !height) return;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+    renderer.setPixelRatio(resolution.ratio);
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     narrow = camera.aspect < 1;
@@ -475,6 +482,8 @@ export function createDrive({ canvas, track, signs, onStop, onReady }: Options):
 
   layout();
   progress = target();
+  for (const texture of textures) renderer.initTexture(texture);
+  await renderer.compileAsync(scene, camera);
   draw(performance.now());
   onReady();
   const resize = new ResizeObserver(() => {

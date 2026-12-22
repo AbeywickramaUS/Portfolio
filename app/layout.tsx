@@ -1,3 +1,4 @@
+import SmoothScroll from "@/components/SmoothScroll";
 import type { Metadata, Viewport } from "next";
 import { Mona_Sans } from "next/font/google";
 import "./globals.css";
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" data-scroll-behavior="smooth" className={mona.variable}>
       <body>
         <a className="skip" href="#main">Skip to content</a>
+        <SmoothScroll />
         {children}
       </body>
     </html>

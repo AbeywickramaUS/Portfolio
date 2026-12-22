@@ -1,3 +1,4 @@
+import RestOffscreen from "@/components/RestOffscreen";
 import Image from "next/image";
 import Plates from "@/components/Plates";
 import Postcard from "@/components/Postcard";
@@ -79,7 +80,8 @@ export default function Home() {
 
         <section className="also" aria-labelledby="also-title">
           <h2 id="also-title">Also built</h2>
-          <Windows projects={others} />
+          <RestOffscreen selector=".window, .world-moodmate" />
+        <Windows projects={others} />
         </section>
 
         <section id="experience" className="person" aria-labelledby="person-title">

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { DriveControls } from "./createDrive";
 import { useMotion } from "./motion";
+import { whenQuiet } from "./steady-idle";
 
 export type Stop = { sign: string; content: ReactNode };
 
@@ -25,9 +26,12 @@ export default function Drive({ stops }: { stops: Stop[] }) {
   useEffect(() => {
     const approach = new IntersectionObserver(([entry]) => entry.isIntersecting && setNear(true), { rootMargin: "120% 0px" });
     const watch = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    // Built ahead of time, so arriving here never causes a pause.
+    const cancelQuiet = whenQuiet(4200, () => setNear(true));
     approach.observe(track.current!);
     watch.observe(track.current!);
     return () => {
+      cancelQuiet();
       approach.disconnect();
       watch.disconnect();
     };
@@ -42,13 +46,15 @@ export default function Drive({ stops }: { stops: Stop[] }) {
         const font = `700 250px ${getComputedStyle(track.current!).fontFamily}`;
         const [{ createDrive }] = await Promise.all([import("./createDrive"), document.fonts.load(font, "Now 2024")]);
         if (cancelled) return;
-        controls.current = createDrive({
+        const drive = await createDrive({
           canvas: canvas.current!,
           track: track.current!,
           signs: stops.map((stop) => stop.sign),
           onStop: setActive,
-          onReady: () => setReady(true),
+          onReady: () => !cancelled && setReady(true),
         });
+        if (cancelled) drive.dispose();
+        else controls.current = drive;
       } catch {
         if (!cancelled) setFailed(true);
       }
