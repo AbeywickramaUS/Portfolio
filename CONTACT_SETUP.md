@@ -1,21 +1,25 @@
-# Portfolio message delivery
+# Two-way portfolio chat setup
 
-The question form submits to `POST /api/contact`. It is disabled until all delivery settings below are present. No API keys belong in Git; set them in `.env.local` for local development and in the deployment environment for production.
+Visitors send a message in the Portfolio Guide. The site saves it in a private Supabase table and emails `umeshashehani23@gmail.com` through Resend. The email's Reply-To address contains the visitor's random conversation ID. Reply from that Gmail inbox; Resend receives the reply, calls the signed webhook, and the site adds your reply to that visitor's chat. The visitor's browser checks for new replies every eight seconds while the guide is on screen.
+
+## Required services
+
+1. Create a Supabase project and run [`supabase/chat.sql`](supabase/chat.sql) in its SQL editor. Keep its **secret** key server-side.
+2. In Resend, verify a sending domain and create an API key with send and receiving access. Set up Receiving on a domain or use your Resend-provided `<id>.resend.app` domain. Set `CONTACT_REPLY_DOMAIN` to that domain only, without `@` or `reply+`.
+3. Create a Resend webhook for `email.received` at `https://YOUR_SITE/api/contact/inbound`. Copy that webhook's signing secret.
+4. Set these environment variables in Vercel (and `.env.local` for local testing). Never commit their values:
 
 ```dotenv
-RESEND_API_KEY=
-CONTACT_EMAIL_FROM=Portfolio <hello@your-verified-domain.example>
-TWILIO_ACCOUNT_SID=
-TWILIO_AUTH_TOKEN=
-TWILIO_SMS_FROM=+1...
-TWILIO_WHATSAPP_FROM=+1...
-TWILIO_MESSAGING_SERVICE_SID=MG...
-TWILIO_WHATSAPP_CONTENT_SID=HX...
+SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+SUPABASE_SECRET_KEY=sb_secret_...
+RESEND_API_KEY=re_...
+CONTACT_EMAIL_FROM=Portfolio <hello@YOUR_VERIFIED_SENDING_DOMAIN>
+CONTACT_REPLY_DOMAIN=YOUR_RESEND_RECEIVING_DOMAIN
+RESEND_WEBHOOK_SECRET=whsec_...
 ```
 
-1. Verify a sending domain with Resend and create a send-only API key. Email is addressed to `umeshashehani23@gmail.com`.
-2. Configure a Twilio SMS-capable sender that can deliver to Sri Lanka. SMS notifications go to `+94 769961604`.
-3. Configure a Twilio WhatsApp sender and Messaging Service. Submit a WhatsApp template for approval with one variable for the question (`{{1}}`). WhatsApp notifications go to `+94 705276499`. Outside the WhatsApp conversation window, an approved template is required.
-4. Restart the local server after setting `.env.local`, then submit a test question and verify receipt on all three channels. Twilio's accepted API response means queued, so verify final delivery in Twilio's message logs as well.
+5. Redeploy. Send a test message from the portfolio, confirm it reaches the Gmail inbox, reply to that email **using the Reply button**, then reopen the same visitor browser and confirm the reply appears in the chat. Gmail must send the reply from `umeshashehani23@gmail.com`; replies sent from another alias are ignored.
 
-The form allows 5–500 message characters and limits each IP to five submissions per hour per server instance. Visitors can include contact details in the message if they want a reply. A production deployment with multiple instances should add a shared rate limit or bot protection before public launch.
+The visitor session is held in a 90-day, HttpOnly cookie. Chat rows are accessible only through server routes using the Supabase secret key; anonymous database access is revoked. The form is disabled until all required settings are present and offers an Open Gmail link meanwhile. Replies with attachments are displayed as text only. A production deployment should add shared rate limiting or bot protection because the current per-IP limit is stored per server instance.
+
+Optional SMS and WhatsApp notifications still use the `TWILIO_*` variables in [`app/api/contact/route.ts`](app/api/contact/route.ts).

@@ -1189,6 +1189,91 @@ nav.fixed button:focus-visible { outline-color: var(--neon-cyan); }
 #contact.is-entered .contact-editorial-heading em::after { animation: living-index-underline 480ms ease-out 420ms both; }
 @keyframes living-index-underline { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
+/* Portfolio Guide: a compact hinged display inside the existing question panel. */
+.portfolio-chat-shell { grid-template-columns: minmax(0, .76fr) minmax(0, 1.24fr); border-color: rgba(179,190,205,.27); background: linear-gradient(135deg, #132035, #0c1626 80%); }
+.portfolio-chat-intro h2 { max-width: 10ch; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(3rem, 5vw, 5rem); font-weight: 600; letter-spacing: -.045em; }
+.portfolio-chat-intro h2 em { color: #c37a4b; font-style: normal; }
+.portfolio-chat-kicker { color: #b9c6c3; }
+.portfolio-chat-options button { min-height: 56px; background: rgba(30,46,61,.62); }
+.portfolio-chat-options button:nth-child(2) { background: rgba(32,38,59,.6); }
+.portfolio-chat-window { background: linear-gradient(160deg, #152238, #0d1729 92%); }
+.portfolio-chat-window { height: 760px; }
+.portfolio-chat-projects button[aria-pressed="true"] { color: var(--text-primary); border-color: #bd855f; background: rgba(189,133,95,.18); }
+.portfolio-chat-projects button:focus-visible { outline: 2px solid #bd855f; outline-offset: 3px; }
+.portfolio-chat-messages { min-height: 0; }
+.portfolio-guide-selection { display: flex; flex-direction: column; gap: .8rem; min-width: 0; }
+.portfolio-guide-selection > .portfolio-chat-bubble { margin-left: auto; }
+.portfolio-guide-scene { position: relative; display: grid; place-items: center; height: 350px; min-height: 350px; overflow: hidden; perspective: 950px; border: 1px solid rgba(206,184,161,.18); border-radius: 13px; background: radial-gradient(ellipse at 50% 104%, rgba(166,112,71,.25), transparent 55%), radial-gradient(ellipse at 50% 10%, #1c2635, #0b1421 76%); }
+.portfolio-guide-scene::after { content: ""; position: absolute; left: 11%; right: 11%; bottom: 16px; height: 1px; background: linear-gradient(90deg, transparent, rgba(215,190,163,.45), transparent); }
+.portfolio-guide-sculpture { position: absolute; z-index: 2; color: #b8b5ab; font-family: Georgia, 'Times New Roman', serif; font-size: 7rem; font-weight: 700; line-height: 1; -webkit-text-stroke: 1px #f0e6d8; text-shadow: 1px 1px #fff6e6, 3px 4px #757f82, 7px 10px 17px #000; transition: opacity 250ms ease, transform 290ms ease; }
+.portfolio-guide-scene.is-open .portfolio-guide-sculpture { opacity: 0; transform: scale(.45) rotateY(80deg); }
+.portfolio-guide-stage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1fr); align-items: stretch; width: min(92%, 640px); height: 270px; transform-style: preserve-3d; filter: drop-shadow(0 19px 18px rgba(0,0,0,.55)); }
+.portfolio-guide-stage::after { content: ""; position: absolute; left: 9%; right: 9%; bottom: -11px; height: 13px; border-radius: 50%; background: rgba(0,0,0,.5); filter: blur(7px); }
+.portfolio-guide-wing, .portfolio-guide-center { min-width: 0; border: 4px ridge #9b7457; border-radius: 10px; background: linear-gradient(115deg, #b88b64 0%, #614b3e 3%, #1a2630 8%, #101a28 92%, #9a7155 98%, #d0a074); box-shadow: inset 0 0 0 2px #26313a, inset 1px 1px 1px #f0cba6, 4px 8px 11px rgba(0,0,0,.5); transition: transform 580ms cubic-bezier(.2,.7,.18,1), opacity 280ms ease; }
+.portfolio-guide-wing { position: relative; display: flex; flex-direction: column; justify-content: center; gap: .55rem; padding: .8rem; color: #e9e2d7; overflow: auto; }
+.portfolio-guide-wing::before { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(210,173,132,.32); border-radius: 5px; pointer-events: none; }
+.portfolio-guide-wing span { color: #d6a67f; font-size: .57rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.portfolio-guide-wing p { font-size: clamp(.55rem, .8vw, .7rem); line-height: 1.35; }
+.portfolio-guide-wing-left { transform-origin: right center; }
+.portfolio-guide-wing-right { transform-origin: left center; }
+.portfolio-guide-center { position: relative; z-index: 1; display: flex; flex-direction: column; padding: 9px 9px 4px; overflow: hidden; background: linear-gradient(120deg, #d7ac81, #6e4c39 2%, #222c33 6%, #111b29 92%, #ba8c67 99%); box-shadow: inset 0 0 0 2px #e2b58a, inset 0 0 0 5px #202328, 8px 12px 20px rgba(0,0,0,.55); }
+.portfolio-guide-screen { position: relative; flex: 1; min-height: 0; overflow: hidden; border: 4px solid #070d15; border-radius: 6px; background: #0b1421; box-shadow: 0 0 0 1px #a48267, inset 0 0 24px rgba(0,0,0,.7); }
+.portfolio-guide-shot { object-fit: contain; padding: .2rem; }
+.portfolio-guide-screen-label { display: block; overflow: hidden; padding-top: .2rem; color: #cbb8a4; font-size: .55rem; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.portfolio-guide-canopy { position: absolute; z-index: 2; top: -17px; left: 21%; right: 21%; height: 31px; border: 2px solid #b78c69; border-radius: 50% 50% 3px 3px; background: linear-gradient(#3d302b, #0f1722 68%, #8c634b); box-shadow: 0 4px 8px rgba(0,0,0,.45); opacity: 0; transition: opacity 250ms ease; }
+.portfolio-guide-clasp { position: absolute; z-index: 3; top: -20px; left: 50%; display: grid; place-items: center; width: 61px; height: 34px; border: 2px solid #d3a67d; border-radius: 5px 5px 14px 14px; background: linear-gradient(115deg, #513b32, #edc49c 48%, #93684d); box-shadow: inset 0 1px #ffe5c3, 0 5px 9px rgba(0,0,0,.4); color: #3b312d; font-family: Georgia, 'Times New Roman', serif; font-size: 1.3rem; text-shadow: 0 1px #ffe5c3; transform: translateX(-50%); opacity: 0; transition: opacity 250ms ease; }
+.portfolio-guide-scene.is-open .portfolio-guide-canopy, .portfolio-guide-scene.is-open .portfolio-guide-clasp { opacity: 1; }
+.portfolio-guide-no-shot { display: flex; height: 100%; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; color: #e9e2d7; font-size: .65rem; text-align: center; }
+.portfolio-guide-scene.is-folded .portfolio-guide-wing-left { opacity: 0; transform: rotateY(85deg) translateX(80%); }
+.portfolio-guide-scene.is-folded .portfolio-guide-wing-right { opacity: 0; transform: rotateY(-85deg) translateX(-80%); }
+.portfolio-guide-scene.is-folded .portfolio-guide-center { opacity: 0; transform: translateZ(-85px) scaleX(.25); }
+.portfolio-guide-scene.is-open .portfolio-guide-wing-left { transform: rotateY(-14deg); }
+.portfolio-guide-scene.is-open .portfolio-guide-wing-right { transform: rotateY(14deg); }
+.portfolio-guide-scene.is-open .portfolio-guide-center { transform: translateZ(18px); }
+.portfolio-guide-answer { border-left: 2px solid #bd855f; padding: .1rem 0 .1rem .8rem; color: var(--text-primary); }
+.portfolio-guide-answer strong { font-family: Georgia, 'Times New Roman', serif; font-size: 1.25rem; }
+.portfolio-guide-answer p { margin-top: .2rem; color: var(--text-secondary); font-size: .8rem; line-height: 1.4; }
+.portfolio-chat-contact-actions { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin: -.4rem 1.2rem .8rem; }
+.portfolio-chat-contact-actions .portfolio-chat-send-note { margin: 0; }
+.portfolio-chat-email-action { flex: none; display: inline-flex; align-items: center; gap: .35rem; min-height: 36px; padding: .3rem .55rem; border: 1px solid rgba(195,122,75,.55); border-radius: 5px; color: var(--text-primary); font-size: .72rem; font-weight: 700; white-space: nowrap; }
+.portfolio-chat-email-action span { color: var(--neon-violet); }
+.portfolio-chat-email-action:hover, .portfolio-chat-email-action:focus-visible { background: rgba(195,122,75,.12); }
+.portfolio-chat-email-action:focus-visible { outline: 2px solid var(--neon-violet); outline-offset: 2px; }
+.portfolio-chat-thread { display: flex; flex-direction: column; gap: .7rem; border-top: 1px solid rgba(241,233,223,.18); padding-top: .85rem; }
+.portfolio-chat-thread-message { max-width: 88%; padding: .7rem .85rem; border: 1px solid rgba(241,233,223,.18); border-radius: 10px; background: #182637; color: var(--text-primary); }
+.portfolio-chat-thread-message strong { display: block; margin-bottom: .15rem; color: var(--neon-cyan); font-size: .68rem; letter-spacing: .06em; }
+.portfolio-chat-thread-message p { overflow-wrap: anywhere; white-space: pre-wrap; font-size: .82rem; line-height: 1.45; }
+.portfolio-chat-thread-visitor { align-self: flex-end; background: #223044; }
+.portfolio-chat-thread-umesha { align-self: flex-start; border-left: 2px solid var(--neon-violet); }
+.portfolio-chat-thread-umesha strong { color: var(--neon-violet); }
+@media (max-width: 767px) {
+  .portfolio-chat-shell { grid-template-columns: 1fr; }
+  .portfolio-chat-intro h2 { max-width: none; }
+  .portfolio-chat-window { height: 690px; }
+  .portfolio-guide-scene { height: 270px; min-height: 270px; }
+  .portfolio-guide-stage { height: 205px; width: 92%; }
+  .portfolio-guide-wing { padding: .35rem; }
+  .portfolio-guide-wing p { font-size: .52rem; }
+  .portfolio-chat-contact-actions { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 520px) {
+  .portfolio-guide-scene { height: 350px; min-height: 350px; }
+  .portfolio-guide-stage { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 172px 116px; gap: 3px; height: 294px; width: 90%; }
+  .portfolio-guide-canopy { display: none; }
+  .portfolio-guide-clasp { top: -18px; }
+  .portfolio-guide-center { grid-column: 1 / -1; grid-row: 1; }
+  .portfolio-guide-wing { grid-row: 2; padding: .5rem; }
+  .portfolio-guide-wing-left { grid-column: 1; }
+  .portfolio-guide-wing-right { grid-column: 2; }
+  .portfolio-guide-wing p { font-size: .6rem; }
+  .portfolio-guide-scene.is-open .portfolio-guide-wing-left, .portfolio-guide-scene.is-open .portfolio-guide-wing-right { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-guide-sculpture, .portfolio-guide-wing, .portfolio-guide-center { transition: opacity 180ms ease !important; }
+  .portfolio-guide-scene.is-folded .portfolio-guide-wing-left, .portfolio-guide-scene.is-folded .portfolio-guide-wing-right, .portfolio-guide-scene.is-folded .portfolio-guide-center,
+  .portfolio-guide-scene.is-open .portfolio-guide-wing-left, .portfolio-guide-scene.is-open .portfolio-guide-wing-right, .portfolio-guide-scene.is-open .portfolio-guide-center { transform: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .living-index-nav-number, .living-index-mobile-number,
   #contact.is-entered .contact-editorial-heading em::after { animation: none !important; }

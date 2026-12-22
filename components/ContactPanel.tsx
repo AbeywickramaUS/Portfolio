@@ -2,6 +2,7 @@
 
 import GlassCard from "./GlassCard";
 import { useEntranceOnce } from "./useEntranceOnce";
+import { gmailComposeHref } from "@/data/contact";
 
 const contactLinks = [
   {
@@ -11,7 +12,7 @@ const contactLinks = [
   },
   {
     label: "Email",
-    href: "mailto:umeshashehani23@gmail.com",
+    href: gmailComposeHref(),
     icon: <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z" />,
   },
   {
@@ -49,9 +50,9 @@ export default function ContactPanel() {
                 <div className="contact-icon-item" key={label}>
                   <a
                     href={href}
-                    aria-label={label === "Email" ? "Email Umesha" : label === "Phone" ? "Call Umesha" : `Open Umesha's ${label} profile`}
-                    target={label === "Email" || label === "Phone" ? undefined : "_blank"}
-                    rel={label === "Email" || label === "Phone" ? undefined : "noopener noreferrer"}
+                    aria-label={label === "Email" ? "Open Gmail to email Umesha" : label === "Phone" ? "Call Umesha" : `Open Umesha's ${label} profile`}
+                    target={label === "Phone" ? undefined : "_blank"}
+                    rel={label === "Phone" ? undefined : "noopener noreferrer"}
                     className="contact-icon-link"
                   >
                     <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">{icon}</svg>

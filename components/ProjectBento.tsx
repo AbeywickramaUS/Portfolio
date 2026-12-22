@@ -80,6 +80,14 @@ export default function ProjectBento() {
                 data-active={activeProject.slug === project.slug}
                 aria-label={`Show ${project.title} project`}
                 aria-pressed={activeProject.slug === project.slug}
+                onPointerEnter={(event) => {
+                  if (event.pointerType === "mouse" || event.pointerType === "pen") {
+                    setActiveIndex(groupIndex * groupSize + index);
+                  }
+                }}
+                onPointerDown={(event) => {
+                  if (event.pointerType === "touch") setActiveIndex(groupIndex * groupSize + index);
+                }}
                 onClick={() => setActiveIndex(groupIndex * groupSize + index)}
                 onFocus={() => setActiveIndex(groupIndex * groupSize + index)}
                 onKeyDown={(event) => handleFrameKey(event, index)}

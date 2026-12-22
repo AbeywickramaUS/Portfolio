@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  allowedDevOrigins: ["10.4.2.1"],
+  allowedDevOrigins: ["10.4.2.1", "192.168.8.106"],
   ...(process.env.PORTFOLIO_PREVIEW_DIST_DIR
     ? { distDir: process.env.PORTFOLIO_PREVIEW_DIST_DIR }
     : {}),

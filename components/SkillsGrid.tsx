@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useEntranceOnce } from "./useEntranceOnce";
 
 const categories = [
   {
     id: "frontend", label: "Frontend",
     groups: [
-      { label: "Web & languages", skills: ["React", "React JS", "JavaScript", "TypeScript", "HTML", "CSS"] },
+      { label: "Web & languages", skills: ["React", "React JS", "Next.js", "JavaScript", "TypeScript", "HTML", "CSS"] },
+      { label: "Web tooling", skills: ["Vite", "Bootstrap", "PWA", "LocalStorage"] },
       { label: "UI/UX design", skills: [
         "Glassmorphism", "Neumorphism", "Minimalism", "Bento Grid", "Dark Mode Systems",
         "WCAG Accessibility", "Mobile-First Layout", "Semantic Color Systems",
@@ -18,31 +19,28 @@ const categories = [
   {
     id: "backend", label: "Backend",
     groups: [
-      { label: "Frameworks & APIs", skills: ["Node.js", "Express", "REST APIs", "MERN"] },
+      { label: "Frameworks & APIs", skills: ["Node.js", "Express", "Java Servlets", "REST APIs", "MERN", "JWT"] },
       { label: "Languages", skills: ["C", "C++", "Java", "PHP"] },
+      { label: "Desktop apps", skills: ["Electron"] },
     ],
   },
   {
     id: "mobile", label: "Mobile",
-    groups: [{ label: "Apps & language", skills: ["React Native", "Expo", "Flutter", "Dart"] }],
+    groups: [
+      { label: "Apps & languages", skills: ["React Native", "Expo", "Flutter", "Dart", "Kotlin", "Android"] },
+      { label: "State & UI", skills: ["Provider", "SharedPreferences", "fl_chart", "RecyclerView"] },
+    ],
   },
   {
     id: "data", label: "Data",
-    groups: [{ label: "Databases & languages", skills: ["MySQL", "Supabase", "MongoDB", "SQL", "Python"] }],
+    groups: [{ label: "Databases & languages", skills: ["PostgreSQL", "MySQL", "Supabase", "MongoDB", "Firebase Realtime Database", "SQL", "Python"] }],
   },
 ] as const;
 
 type CategoryId = (typeof categories)[number]["id"];
+const databases = ["PostgreSQL", "MySQL", "Supabase", "MongoDB", "Firebase Realtime Database"] as const;
 
-const developmentTools = [
-  { name: "Google Antigravity IDE", role: "IDE", primary: true },
-  { name: "VS Code", role: "Editor", primary: false },
-  { name: "Git & GitHub", role: "Version control", primary: false },
-  { name: "Postman", role: "API workflow", primary: false },
-  { name: "Figma", role: "Design", primary: false },
-];
-
-function SkillScene({ category }: { category: CategoryId }) {
+function SkillScene({ category, selectedDatabase }: { category: CategoryId; selectedDatabase: string | null }) {
   return (
     <div key={category} className={`skills-forge-visual skills-forge-visual-${category}`} aria-hidden="true">
       {category === "frontend" && (
@@ -67,23 +65,33 @@ function SkillScene({ category }: { category: CategoryId }) {
         </div>
       )}
       {category === "mobile" && (
-        <div className="skills-phone">
-          <div className="skills-phone-screen">
-            <span className="skills-phone-camera" />
-            <span className="skills-phone-title" />
-            <span className="skills-phone-card" />
-            <span className="skills-phone-row" />
-            <span className="skills-phone-row skills-phone-row-short" />
+        <div className="skills-phone-pair">
+          <div className="skills-phone skills-phone-secondary"><div className="skills-phone-screen"><span className="skills-phone-camera" /><span className="skills-phone-card" /><span className="skills-phone-row" /></div></div>
+          <div className="skills-phone">
+            <div className="skills-phone-screen">
+              <span className="skills-phone-camera" />
+              <span className="skills-phone-title" />
+              <span className="skills-phone-card" />
+              <span className="skills-phone-row" />
+              <span className="skills-phone-row skills-phone-row-short" />
+            </div>
           </div>
         </div>
       )}
       {category === "data" && (
         <div className="skills-data-scene">
           <span className="skills-data-axis" />
-          <span className="skills-data-column skills-data-column-one" />
-          <span className="skills-data-column skills-data-column-two" />
-          <span className="skills-data-column skills-data-column-three" />
-          <span className="skills-data-column skills-data-column-four" />
+          <svg className="skills-data-path" viewBox="0 0 350 170" focusable="false"><path d="M20 125 C75 30 128 145 177 69 S275 42 330 105" /></svg>
+          <span className="skills-data-point" />
+          <span className="skills-data-point skills-data-point-second" />
+          {databases.map((database, index) => (
+            <span
+              key={database}
+              className="skills-data-column"
+              data-selected={selectedDatabase === database}
+              style={{ animationDelay: `${index * 50}ms` }}
+            />
+          ))}
         </div>
       )}
     </div>
@@ -92,7 +100,63 @@ function SkillScene({ category }: { category: CategoryId }) {
 
 export default function SkillsGrid() {
   const sectionRef = useEntranceOnce();
-  const [active, setActive] = useState<CategoryId | null>(null);
+  const [expanded, setExpanded] = useState<CategoryId[]>([]);
+  const [hovered, setHovered] = useState<CategoryId | null>(null);
+  const [dismissedHover, setDismissedHover] = useState<CategoryId | null>(null);
+  const [selectedDatabase, setSelectedDatabase] = useState<string | null>(null);
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 900px)");
+    const keepOneOpen = () => {
+      if (media.matches) {
+        setExpanded((current) => current.length > 1 ? current.slice(-1) : current);
+        setHovered(null);
+        setDismissedHover(null);
+      }
+    };
+    keepOneOpen();
+    media.addEventListener("change", keepOneOpen);
+    window.addEventListener("resize", keepOneOpen);
+    const observer = new ResizeObserver(keepOneOpen);
+    observer.observe(document.documentElement);
+    return () => {
+      media.removeEventListener("change", keepOneOpen);
+      window.removeEventListener("resize", keepOneOpen);
+      observer.disconnect();
+    };
+  }, []);
+
+  function isOpen(category: CategoryId) {
+    return expanded.includes(category) || (hovered === category && dismissedHover !== category);
+  }
+
+  function previewCategory(category: CategoryId) {
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      setHovered(category);
+      setDismissedHover(null);
+    }
+  }
+
+  function clearPreview(category: CategoryId) {
+    setHovered((current) => current === category ? null : current);
+    setDismissedHover((current) => current === category ? null : current);
+  }
+
+  function toggleCategory(category: CategoryId) {
+    const wasPinned = expanded.includes(category);
+    setExpanded((current) => current.includes(category)
+      ? current.filter((item) => item !== category)
+      : window.matchMedia("(max-width: 900px)").matches ? [category] : [...current, category]);
+    setDismissedHover(wasPinned ? category : null);
+    if (category === "data" && expanded.includes("data")) setSelectedDatabase(null);
+  }
+
+  function selectDatabase(database: string) {
+    setExpanded((current) => current.includes("data")
+      ? current
+      : window.matchMedia("(max-width: 900px)").matches ? ["data"] : [...current, "data"]);
+    setSelectedDatabase(database);
+  }
 
   return (
     <section ref={sectionRef} id="skills" className="section-padding relative z-10">
@@ -104,69 +168,48 @@ export default function SkillsGrid() {
           <p className="skills-forge-instruction">Choose a panel to explore the craft behind each discipline.</p>
         </div>
 
-        <div className="skills-forge-content">
-          <div className="skills-forge-stage">
-            {active === null ? (
-              <div className="skills-forge-intro">
-                <span className="skills-forge-monogram" aria-hidden="true">U</span>
-                <div className="skills-forge-panels">
-                  {categories.map((category) => (
-                    <button
-                      key={category.id}
-                      type="button"
-                      className={`skills-forge-panel skills-forge-panel-${category.id}`}
-                      onClick={() => setActive(category.id)}
-                      aria-label={`Explore ${category.label} skills`}
-                    >
-                      {category.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <SkillScene category={active} />
-            )}
-          </div>
-
-          <div className="skills-forge-index" aria-label="Technical skill categories">
+        <div className="skills-forge-index" aria-label="Technical skill categories">
             {categories.map((category, index) => (
-              <button
+              <article
                 key={category.id}
-                type="button"
                 className="skills-forge-index-item"
-                data-active={active === category.id}
-                aria-pressed={active === category.id}
-                onClick={() => setActive(category.id)}
+                data-active={isOpen(category.id)}
+                onMouseEnter={() => previewCategory(category.id)}
+                onMouseLeave={() => clearPreview(category.id)}
               >
-                <span className="skills-forge-index-number">0{index + 1}</span>
-                <span className="skills-forge-index-copy">
-                  <strong>{category.label}</strong>
+                <span className="skills-forge-index-number">0{index + 1} /</span>
+                <div className="skills-forge-index-copy">
+                  <button type="button" className="skills-forge-index-title" aria-expanded={isOpen(category.id)} aria-controls={`skills-scene-${category.id}`} onClick={() => toggleCategory(category.id)}>
+                    <strong>{category.label}</strong>
+                    <span>{category.groups.reduce((count, group) => count + group.skills.length, 0)} items</span>
+                    <span className="skills-forge-index-arrow" aria-hidden="true">↗</span>
+                  </button>
+                  <div id={`skills-scene-${category.id}`} className="skills-card-scene" aria-hidden={!isOpen(category.id)}>
+                    <div className="skills-card-scene-inner"><SkillScene category={category.id} selectedDatabase={selectedDatabase} /></div>
+                  </div>
                   {category.groups.map((group) => (
                     <span className="skills-forge-index-group" key={group.label}>
                       <small>{group.label}</small>
-                      <span>{group.skills.join(" · ")}</span>
+                      <span className="skills-forge-tokens">
+                        {group.skills.map((skill, skillIndex) => (
+                          category.id === "data" && databases.some((database) => database === skill) ? (
+                            <button
+                              type="button"
+                              className="skills-forge-token skills-forge-database-token"
+                              key={skill}
+                              aria-pressed={isOpen("data") && selectedDatabase === skill}
+                              onClick={() => selectDatabase(skill)}
+                            >{skill}</button>
+                          ) : (
+                            <span className="skills-forge-token" key={skill} style={{ animationDelay: `${Math.min(skillIndex, 8) * 28}ms` }}>{skill}</span>
+                          )
+                        ))}
+                      </span>
                     </span>
                   ))}
-                </span>
-                <span className="skills-forge-index-arrow" aria-hidden="true">↗</span>
-              </button>
+                </div>
+              </article>
             ))}
-          </div>
-          <div className="skills-forge-tools">
-            <div className="skills-tools-heading">
-              <span>WORKFLOW <i>/</i> 05 TOOLS</span>
-              <strong>Tools &amp; Development Environments</strong>
-            </div>
-            <ol className="skills-tools-flow">
-              {developmentTools.map((tool, index) => (
-                <li className="skills-tool-step" key={tool.name}>
-                  <span className="skills-tool-step-number">0{index + 1} / {tool.role}</span>
-                  <strong>{tool.name}</strong>
-                  {tool.primary && <span className="skills-tool-step-primary">Primary</span>}
-                </li>
-              ))}
-            </ol>
-          </div>
         </div>
       </div>
     </section>
